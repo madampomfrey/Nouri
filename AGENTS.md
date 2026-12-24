@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Nouri ist eine Android-App zum Zählen von Essensportionen (Gemüse, Obst, Fleisch) und Sport. Einzelnes Modul `:app`, Kotlin, Jetpack Compose mit Material 3.
+Nouri ist eine Android-App zum Zählen von Essensportionen (Gemüse, Obst, Fleisch) und Bewegung. Einzelnes Modul `:app`, Kotlin, Jetpack Compose mit Material 3.
 
 ## Zielrichtung
 
@@ -33,7 +33,7 @@ Code in `app/src/main/java/de/irishaderer/nouri/`:
 - `NouriApplication`: erzeugt das Repository (manuelle Dependency Injection, kein Hilt).
 - `data/`: `RoomTrackingRepository` setzt `TrackingRepository` (aktuell gültige Einträge) und `StatisticsRepository` (Einträge je Woche) um. `TrackingDatabase` enthält Tabellen und DAO, `LegacyDataStore` übernimmt Daten älterer Versionen.
 - `ui/NouriApp.kt`: Grundgerüst und Navigation. Ein neuer Tab ist ein Eintrag in `Destination` und ein Zweig im `when`.
-- `ui/counters/`: Zähler, je Tab nach `CounterCategory` gefiltert (Tabs „Nahrung“ und „Bewegung“). `CountersRoute` verbindet das ViewModel, `CountersScreen` ist zustandslos und damit testbar. `ProduceCard` ist die aufklappbare Liste für „Gemüsesorten“ und „Obstsorten“ mit dem Wochenziel von je 10 Sorten. Neue Sorten kommen alphabetisch in `Produce`, `strings.xml` und `Produce.label` (`ui/Labels.kt`).
+- `ui/counters/`: Zähler, je Tab nach `CounterCategory` gefiltert (Tabs „Nahrung“ und „Bewegung“). `CounterUnit` legt fest, ob eine Zahl (`CounterCard`) oder Minuten (`MinutesCard`) gezählt werden. `CountersRoute` verbindet das ViewModel, `CountersScreen` ist zustandslos und damit testbar. `ProduceCard` ist die aufklappbare Liste für „Gemüsesorten“ und „Obstsorten“ mit dem Wochenziel von je 10 Sorten. Neue Sorten kommen alphabetisch in `Produce`, `strings.xml` und `Produce.label` (`ui/Labels.kt`).
 - `ui/statistics/`: Tab „Statistik“ mit Wochenansicht. `WeekBarChart` (Balken) und `ProduceRankingCard` (Kreisdiagramm der häufigsten Sorten über die gesamte Zeit) kommen ohne zusätzliche Bibliothek aus.
 - `ui/theme/`: Farben für hell und dunkel.
 

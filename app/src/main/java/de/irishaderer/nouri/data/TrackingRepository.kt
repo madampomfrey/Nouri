@@ -16,10 +16,8 @@ data class TrackingData(
 interface TrackingRepository {
     val data: Flow<TrackingData>
 
-    suspend fun increase(type: CounterType)
-
-    /** Verringert den Stand, aber nie unter 0. */
-    suspend fun decrease(type: CounterType)
+    /** Ändert den heutigen Stand um [by], aber nie unter 0. */
+    suspend fun change(type: CounterType, by: Int)
 
     suspend fun setEaten(produce: Produce, eaten: Boolean)
 }

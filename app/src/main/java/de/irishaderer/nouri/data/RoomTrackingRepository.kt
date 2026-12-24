@@ -82,10 +82,6 @@ class RoomTrackingRepository(
         }
     }
 
-    override suspend fun increase(type: CounterType) = change(type, by = 1)
-
-    override suspend fun decrease(type: CounterType) = change(type, by = -1)
-
     override suspend fun setEaten(produce: Produce, eaten: Boolean) {
         ensureImported()
         val week = now().toLocalDate().weekKey()
@@ -96,7 +92,7 @@ class RoomTrackingRepository(
         }
     }
 
-    private suspend fun change(type: CounterType, by: Int) {
+    override suspend fun change(type: CounterType, by: Int) {
         ensureImported()
         dao.changeCount(now().toLocalDate().toEpochDay(), type.storageKey, by)
     }

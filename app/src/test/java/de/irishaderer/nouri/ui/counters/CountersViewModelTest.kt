@@ -44,9 +44,9 @@ class CountersViewModelTest {
         val viewModel = CountersViewModel(repository)
         backgroundScope.launch { viewModel.uiState.collect {} }
 
-        viewModel.increase(CounterType.EXERCISE)
-        viewModel.increase(CounterType.EXERCISE)
-        viewModel.decrease(CounterType.EXERCISE)
+        viewModel.change(CounterType.EXERCISE, 1)
+        viewModel.change(CounterType.EXERCISE, 1)
+        viewModel.change(CounterType.EXERCISE, -1)
         viewModel.setEaten(Produce.CARROT, true)
 
         val data = (viewModel.uiState.value as CountersUiState.Ready).data
@@ -64,17 +64,13 @@ private class FakeTrackingRepository : TrackingRepository {
         data.emit(current)
     }
 
-    override suspend fun increase(type: CounterType) = change(type, 1)
-
-    override suspend fun decrease(type: CounterType) = change(type, -1)
-
     override suspend fun setEaten(produce: Produce, eaten: Boolean) = update {
         it.copy(
             eatenProduce = if (eaten) it.eatenProduce + produce else it.eatenProduce - produce,
         )
     }
 
-    private suspend fun change(type: CounterType, by: Int) = update {
+    override suspend fun change(type: CounterType, by: Int) = update {
         it.copy(counts = it.counts + (type to it.counts.getValue(type) + by))
     }
 }

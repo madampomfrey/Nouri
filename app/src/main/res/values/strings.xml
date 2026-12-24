@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Nouri</string>
 
     <string name="tab_food">Nahrung</string>
@@ -9,15 +9,26 @@
     <string name="counter_vegetables">Gemüse</string>
     <string name="counter_fruit">Obst</string>
     <string name="counter_meat">Fleisch</string>
-    <string name="counter_exercise">Sport</string>
+    <string name="counter_everyday_movement">Alltagsbewegung</string>
+    <string name="counter_exercise">Sporteinheiten</string>
     <string name="counter_increase">%1$s erhöhen</string>
     <string name="counter_decrease">%1$s verringern</string>
+
+    <!-- „Min.“ bleibt in der Mehrzahl gleich, und die festen Schritte sind immer größer als 1. -->
+    <string name="minutes_value" tools:ignore="PluralsCandidate">%1$d Min.</string>
+    <string name="minutes_step">+%1$d</string>
+    <string name="minutes_add_description" tools:ignore="PluralsCandidate">%1$d Minuten hinzufügen</string>
+    <string name="minutes_custom">Eingeben</string>
+    <string name="minutes_label">Minuten</string>
+    <string name="minutes_add">Hinzufügen</string>
+    <string name="minutes_subtract">Abziehen</string>
 
     <string name="week_current">Diese Woche</string>
     <string name="week_range">%1$s – %2$s</string>
     <string name="week_previous">Vorherige Woche</string>
     <string name="week_next">Nächste Woche</string>
     <string name="statistics_total">Gesamt: %1$d</string>
+    <string name="statistics_total_minutes" tools:ignore="PluralsCandidate">Gesamt: %1$d Min.</string>
     <string name="statistics_varieties">Verschiedene Sorten</string>
     <string name="statistics_goal">%1$d/%2$d</string>
     <string name="statistics_all_time">Gesamte Zeit</string>

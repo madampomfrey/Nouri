@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.CounterUnit
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.data.WeekStatistics
@@ -69,8 +70,6 @@ fun StatisticsScreen(
 ) {
     if (uiState !is StatisticsUiState.Ready) return
     val week = uiState.week
-    // Gleicher Maßstab in allen Diagrammen, damit die Balken vergleichbar sind.
-    val scaleMax = maxOf(MIN_SCALE, week.counts.values.maxOf { it.max() })
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -80,7 +79,7 @@ fun StatisticsScreen(
         ) {
             item(key = "week") { WeekSelector(uiState, onPreviousWeek, onNextWeek) }
             items(CounterType.entries, key = { "count-${it.name}" }) { type ->
-                CountCard(stringResource(type.label), week, week.counts.getValue(type), uiState.today, scaleMax)
+                CountCard(type, week, uiState.today)
             }
             item(key = "varieties") { VarietiesCard(week.varieties) }
             item(key = "all-time") {
@@ -130,18 +129,23 @@ private fun WeekSelector(
 }
 
 @Composable
-private fun CountCard(name: String, week: WeekStatistics, counts: List<Int>, today: LocalDate, scaleMax: Int) {
+private fun CountCard(type: CounterType, week: WeekStatistics, today: LocalDate) {
+    val counts = week.counts.getValue(type)
+    val total = when (type.unit) {
+        CounterUnit.TIMES -> R.string.statistics_total
+        CounterUnit.MINUTES -> R.string.statistics_total_minutes
+    }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(type.label), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = stringResource(R.string.statistics_total, counts.sum()),
+                    text = stringResource(total, counts.sum()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            WeekBarChart(week.start, counts, today, scaleMax)
+            WeekBarChart(week.start, counts, today, week.scaleMax(type.unit))
         }
     }
 }
@@ -167,8 +171,17 @@ private fun VarietiesCard(varieties: Map<ProduceKind, Int>) {
     }
 }
 
-/** Verhindert, dass schon ein einzelner Eintrag die volle Höhe bekommt. */
-private const val MIN_SCALE = 5
+/**
+ * Alle Diagramme einer Einheit haben denselben Maßstab, damit ihre Balken vergleichbar sind. Die
+ * Untergrenze verhindert, dass schon ein kleiner Eintrag die volle Höhe bekommt.
+ */
+private fun WeekStatistics.scaleMax(unit: CounterUnit): Int {
+    val minimum = when (unit) {
+        CounterUnit.TIMES -> 5
+        CounterUnit.MINUTES -> 60
+    }
+    return maxOf(minimum, counts.filterKeys { it.unit == unit }.values.maxOf { it.max() })
+}
 
 @PreviewLightDark
 @Composable

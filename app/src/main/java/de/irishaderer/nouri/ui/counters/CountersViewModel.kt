@@ -27,12 +27,8 @@ class CountersViewModel(private val repository: TrackingRepository) : ViewModel(
         .map { CountersUiState.Ready(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CountersUiState.Loading)
 
-    fun increase(type: CounterType) {
-        viewModelScope.launch { repository.increase(type) }
-    }
-
-    fun decrease(type: CounterType) {
-        viewModelScope.launch { repository.decrease(type) }
+    fun change(type: CounterType, by: Int) {
+        viewModelScope.launch { repository.change(type, by) }
     }
 
     fun setEaten(produce: Produce, eaten: Boolean) {

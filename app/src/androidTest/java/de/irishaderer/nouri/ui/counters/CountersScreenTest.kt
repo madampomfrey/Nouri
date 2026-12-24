@@ -8,9 +8,11 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.TrackingData
@@ -24,8 +26,7 @@ class CountersScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val increased = mutableListOf<CounterType>()
-    private val decreased = mutableListOf<CounterType>()
+    private val changes = mutableListOf<Pair<CounterType, Int>>()
     private val eatenChanges = mutableListOf<Pair<Produce, Boolean>>()
 
     private fun showScreen(category: CounterCategory) = composeRule.setContent {
@@ -34,8 +35,7 @@ class CountersScreenTest {
             uiState = CountersUiState.Ready(
                 TrackingData(CounterType.entries.associateWith { if (it == CounterType.FRUIT) 1 else 0 }),
             ),
-            onIncrease = increased::add,
-            onDecrease = decreased::add,
+            onChange = { type, by -> changes += type to by },
             onEatenChange = { produce, eaten -> eatenChanges += produce to eaten },
         )
     }
@@ -48,15 +48,14 @@ class CountersScreenTest {
         composeRule.onNodeWithContentDescription("Obst verringern").assertIsEnabled().performClick()
         composeRule.onNodeWithContentDescription("Fleisch erhöhen").performClick()
 
-        assertEquals(listOf(CounterType.FRUIT), decreased)
-        assertEquals(listOf(CounterType.MEAT), increased)
+        assertEquals(listOf(CounterType.FRUIT to -1, CounterType.MEAT to 1), changes)
     }
 
     @Test
     fun onlyCountersOfTheCategoryAreShown() {
         showScreen(CounterCategory.MOVEMENT)
 
-        composeRule.onNodeWithText("Sport").assertIsDisplayed()
+        composeRule.onNodeWithText("Sporteinheiten").assertIsDisplayed()
         composeRule.onNodeWithText("Gemüse").assertDoesNotExist()
     }
 
@@ -91,5 +90,35 @@ class CountersScreenTest {
         composeRule.onNodeWithText("Ananas").performScrollTo().performClick()
 
         assertEquals(listOf(Produce.PINEAPPLE to true), eatenChanges)
+    }
+
+    @Test
+    fun minutesCanBeAddedInStepsOrTyped() {
+        showScreen(CounterCategory.MOVEMENT)
+
+        composeRule.onNodeWithText("+10").performClick()
+        composeRule.onNodeWithText("+30").performClick()
+        composeRule.onNodeWithText("Eingeben").performClick()
+        composeRule.onNodeWithText("Hinzufügen").assertIsNotEnabled()
+        composeRule.onNode(hasSetTextAction()).performTextInput("4x5")
+        composeRule.onNodeWithText("Abziehen").assertIsNotEnabled()
+        composeRule.onNodeWithText("Hinzufügen").performClick()
+
+        assertEquals(listOf(10, 30, 45).map { CounterType.EVERYDAY_MOVEMENT to it }, changes)
+        composeRule.onNodeWithText("Hinzufügen").assertDoesNotExist()
+    }
+
+    @Test
+    fun typedMinutesCanBeSubtracted() {
+        composeRule.setContent {
+            MinutesCard("Alltagsbewegung", minutes = 40, onChange = { changes += CounterType.EVERYDAY_MOVEMENT to it })
+        }
+        composeRule.onNodeWithText("40 Min.").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Eingeben").performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("15")
+        composeRule.onNodeWithText("Abziehen").performClick()
+
+        assertEquals(listOf(CounterType.EVERYDAY_MOVEMENT to -15), changes)
     }
 }

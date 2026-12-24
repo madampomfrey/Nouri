@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.CounterUnit
 import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
@@ -46,8 +47,7 @@ fun CountersRoute(
     CountersScreen(
         category = category,
         uiState = uiState,
-        onIncrease = viewModel::increase,
-        onDecrease = viewModel::decrease,
+        onChange = viewModel::change,
         onEatenChange = viewModel::setEaten,
         modifier = modifier,
     )
@@ -57,8 +57,7 @@ fun CountersRoute(
 fun CountersScreen(
     category: CounterCategory,
     uiState: CountersUiState,
-    onIncrease: (CounterType) -> Unit,
-    onDecrease: (CounterType) -> Unit,
+    onChange: (CounterType, Int) -> Unit,
     onEatenChange: (Produce, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -73,12 +72,18 @@ fun CountersScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(CounterType.entries.filter { it.category == category }, key = { it.name }) { type ->
-                    CounterCard(
-                        name = stringResource(type.label),
-                        count = uiState.data.counts.getValue(type),
-                        onIncrease = { onIncrease(type) },
-                        onDecrease = { onDecrease(type) },
-                    )
+                    val name = stringResource(type.label)
+                    val count = uiState.data.counts.getValue(type)
+                    when (type.unit) {
+                        CounterUnit.TIMES -> CounterCard(
+                            name = name,
+                            count = count,
+                            onIncrease = { onChange(type, 1) },
+                            onDecrease = { onChange(type, -1) },
+                        )
+
+                        CounterUnit.MINUTES -> MinutesCard(name, count, onChange = { onChange(type, it) })
+                    }
                 }
                 if (category == CounterCategory.FOOD) {
                     items(ProduceKind.entries, key = { "produce-${it.name}" }) { kind ->
@@ -133,8 +138,7 @@ private fun CountersScreenPreview() {
         CountersScreen(
             category = CounterCategory.FOOD,
             uiState = CountersUiState.Ready(TrackingData(CounterType.entries.associateWith { it.ordinal })),
-            onIncrease = {},
-            onDecrease = {},
+            onChange = { _, _ -> },
             onEatenChange = { _, _ -> },
         )
     }

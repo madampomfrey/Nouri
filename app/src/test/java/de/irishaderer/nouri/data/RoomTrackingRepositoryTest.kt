@@ -33,8 +33,8 @@ class RoomTrackingRepositoryTest {
     fun changesOnlyAffectTheGivenCounter() = runTest {
         val repository = createRepository()
 
-        repeat(3) { repository.increase(CounterType.FRUIT) }
-        repository.decrease(CounterType.FRUIT)
+        repeat(3) { repository.change(CounterType.FRUIT, 1) }
+        repository.change(CounterType.FRUIT, -1)
 
         assertEquals(allZero + (CounterType.FRUIT to 2), repository.data.first().counts)
     }
@@ -43,8 +43,8 @@ class RoomTrackingRepositoryTest {
     fun countNeverDropsBelowZero() = runTest {
         val repository = createRepository()
 
-        repository.decrease(CounterType.MEAT)
-        repository.increase(CounterType.MEAT)
+        repository.change(CounterType.MEAT, -1)
+        repository.change(CounterType.MEAT, 1)
 
         assertEquals(1, repository.data.first().counts[CounterType.MEAT])
     }
@@ -52,7 +52,7 @@ class RoomTrackingRepositoryTest {
     @Test
     fun countsAreKeptUntilMidnight() = runTest {
         val repository = createRepository()
-        repository.increase(CounterType.FRUIT)
+        repository.change(CounterType.FRUIT, 1)
 
         delay(1.hours)
 
@@ -62,7 +62,7 @@ class RoomTrackingRepositoryTest {
     @Test
     fun countsResetAtMidnightWhileObserved() = runTest {
         val repository = createRepository()
-        repository.increase(CounterType.FRUIT)
+        repository.change(CounterType.FRUIT, 1)
         val seen = mutableListOf<Int?>()
         backgroundScope.launch { repository.data.collect { seen += it.counts[CounterType.FRUIT] } }
 
@@ -74,11 +74,11 @@ class RoomTrackingRepositoryTest {
     @Test
     fun firstChangeOfANewDayDropsAllOldCounts() = runTest {
         val repository = createRepository()
-        repeat(3) { repository.increase(CounterType.FRUIT) }
-        repository.increase(CounterType.MEAT)
+        repeat(3) { repository.change(CounterType.FRUIT, 1) }
+        repository.change(CounterType.MEAT, 1)
 
         delay(3.hours)
-        repository.increase(CounterType.FRUIT)
+        repository.change(CounterType.FRUIT, 1)
 
         assertEquals(allZero + (CounterType.FRUIT to 1), repository.data.first().counts)
     }
@@ -98,11 +98,11 @@ class RoomTrackingRepositoryTest {
     fun vegetablesAreKeptUntilSundayNightWhileCountsReset() = runTest {
         val repository = createRepository()
         repository.setEaten(Produce.CARROT, true)
-        repository.increase(CounterType.FRUIT)
+        repository.change(CounterType.FRUIT, 1)
 
         // Donnerstag 22 Uhr bis Sonntag 23 Uhr
         delay(73.hours)
-        repository.increase(CounterType.MEAT)
+        repository.change(CounterType.MEAT, 1)
 
         assertEquals(
             TrackingData(allZero + (CounterType.MEAT to 1), setOf(Produce.CARROT)),
@@ -130,13 +130,13 @@ class RoomTrackingRepositoryTest {
         assertEquals(null, repository.firstWeek.first())
 
         // Donnerstag, Freitag und der folgende Montag
-        repeat(2) { repository.increase(CounterType.FRUIT) }
+        repeat(2) { repository.change(CounterType.FRUIT, 1) }
         repository.setEaten(Produce.CARROT, true)
         repository.setEaten(Produce.APPLE, true)
         delay(3.hours)
-        repository.increase(CounterType.FRUIT)
+        repository.change(CounterType.FRUIT, 1)
         delay(72.hours)
-        repository.increase(CounterType.FRUIT)
+        repository.change(CounterType.FRUIT, 1)
 
         val lastWeek = repository.week(monday).first()
         assertEquals(listOf(0, 0, 0, 2, 1, 0, 0), lastWeek.counts[CounterType.FRUIT])
@@ -161,7 +161,7 @@ class RoomTrackingRepositoryTest {
             now = { today.atTime(12, 0) },
         )
 
-        repository.increase(CounterType.MEAT)
+        repository.change(CounterType.MEAT, 1)
 
         assertEquals(5, repository.data.first().counts[CounterType.MEAT])
         assertEquals(1, imports)
@@ -176,5 +176,17 @@ class RoomTrackingRepositoryTest {
         repository.setEaten(Produce.CARROT, true)
 
         assertEquals(mapOf(Produce.CARROT to 2, Produce.APPLE to 1), repository.weeksPerProduce.first())
+    }
+
+    @Test
+    fun minutesAddUpAndSubtractingStopsAtZero() = runTest {
+        val repository = createRepository()
+        suspend fun minutes() = repository.data.first().counts[CounterType.EVERYDAY_MOVEMENT]
+
+        listOf(10, 30, 45).forEach { repository.change(CounterType.EVERYDAY_MOVEMENT, it) }
+        assertEquals(85, minutes())
+
+        repository.change(CounterType.EVERYDAY_MOVEMENT, -100)
+        assertEquals(0, minutes())
     }
 }

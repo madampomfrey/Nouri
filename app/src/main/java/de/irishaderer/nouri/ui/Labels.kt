@@ -15,6 +15,7 @@ internal val CounterType.label: Int
         CounterType.VEGETABLES -> R.string.counter_vegetables
         CounterType.FRUIT -> R.string.counter_fruit
         CounterType.MEAT -> R.string.counter_meat
+        CounterType.EVERYDAY_MOVEMENT -> R.string.counter_everyday_movement
         CounterType.EXERCISE -> R.string.counter_exercise
     }
 

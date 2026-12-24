@@ -47,7 +47,7 @@ class LegacyCounterMigrationTest {
                 CounterType.MEAT to 1,
                 CounterType.EXERCISE to 2,
             ),
-            CounterType.entries.associateWith { stored[intPreferencesKey(it.storageKey)] },
+            (CounterType.entries - CounterType.EVERYDAY_MOVEMENT).associateWith { stored[intPreferencesKey(it.storageKey)] },
         )
     }
 }
