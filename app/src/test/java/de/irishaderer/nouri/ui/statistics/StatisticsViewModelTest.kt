@@ -77,6 +77,7 @@ private class FakeStatisticsRepository(today: LocalDate, firstWeek: LocalDate) :
         WeekStatistics(
             start = start,
             counts = CounterType.entries.associateWith { List(7) { 0 } },
+            sessions = List(7) { emptyList() },
             varieties = ProduceKind.entries.associateWith { 0 },
         ),
     )

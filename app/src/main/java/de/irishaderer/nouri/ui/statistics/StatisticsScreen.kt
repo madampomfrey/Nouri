@@ -3,6 +3,7 @@ package de.irishaderer.nouri.ui.statistics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,8 +33,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.CounterUnit
+import de.irishaderer.nouri.data.ExerciseSession
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
+import de.irishaderer.nouri.data.Sport
 import de.irishaderer.nouri.data.WeekStatistics
 import de.irishaderer.nouri.ui.WEEKLY_GOAL
 import de.irishaderer.nouri.ui.label
@@ -81,6 +84,7 @@ fun StatisticsScreen(
             items(CounterType.entries, key = { "count-${it.name}" }) { type ->
                 CountCard(type, week, uiState.today)
             }
+            item(key = "exercise-minutes") { ExerciseMinutesCard(week, uiState.today) }
             item(key = "varieties") { VarietiesCard(week.varieties) }
             item(key = "all-time") {
                 Text(
@@ -131,21 +135,55 @@ private fun WeekSelector(
 @Composable
 private fun CountCard(type: CounterType, week: WeekStatistics, today: LocalDate) {
     val counts = week.counts.getValue(type)
-    val total = when (type.unit) {
-        CounterUnit.TIMES -> R.string.statistics_total
-        CounterUnit.MINUTES -> R.string.statistics_total_minutes
+    val isMinutes = type.unit == CounterUnit.MINUTES
+    ChartCard(
+        title = stringResource(type.label),
+        total = stringResource(
+            if (isMinutes) R.string.statistics_total_minutes else R.string.statistics_total,
+            counts.sum(),
+        ),
+    ) {
+        WeekBarChart(week.start, counts, today, if (isMinutes) week.minutesScale() else week.countScale())
     }
+}
+
+@Composable
+private fun ExerciseMinutesCard(week: WeekStatistics, today: LocalDate) {
+    val minutes = week.sessions.map { day -> day.sumOf { it.minutes } }
+    ChartCard(
+        title = stringResource(R.string.statistics_exercise_minutes),
+        total = stringResource(R.string.statistics_total_minutes, minutes.sum()),
+    ) {
+        WeekBarChart(week.start, minutes, today, week.minutesScale())
+        week.sessions.flatten()
+            .groupBy { it.sport }
+            .mapValues { (_, sessions) -> sessions.size to sessions.sumOf { it.minutes } }
+            .entries.sortedByDescending { (_, value) -> value.second }
+            .forEach { (sport, value) ->
+                Row {
+                    Text(stringResource(sport.label), Modifier.weight(1f))
+                    Text(
+                        text = stringResource(R.string.statistics_sport, value.first, value.second),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+    }
+}
+
+@Composable
+private fun ChartCard(title: String, total: String, content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(type.label), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = stringResource(total, counts.sum()),
+                    text = total,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            WeekBarChart(week.start, counts, today, week.scaleMax(type.unit))
+            content()
         }
     }
 }
@@ -171,17 +209,17 @@ private fun VarietiesCard(varieties: Map<ProduceKind, Int>) {
     }
 }
 
-/**
- * Alle Diagramme einer Einheit haben denselben Maßstab, damit ihre Balken vergleichbar sind. Die
- * Untergrenze verhindert, dass schon ein kleiner Eintrag die volle Höhe bekommt.
- */
-private fun WeekStatistics.scaleMax(unit: CounterUnit): Int {
-    val minimum = when (unit) {
-        CounterUnit.TIMES -> 5
-        CounterUnit.MINUTES -> 60
-    }
-    return maxOf(minimum, counts.filterKeys { it.unit == unit }.values.maxOf { it.max() })
-}
+// Alle Diagramme einer Einheit haben denselben Maßstab, damit ihre Balken vergleichbar sind. Die
+// Untergrenze verhindert, dass schon ein kleiner Eintrag die volle Höhe bekommt.
+
+private fun WeekStatistics.countScale(): Int =
+    maxOf(5, counts.filterKeys { it.unit != CounterUnit.MINUTES }.values.maxOf { it.max() })
+
+private fun WeekStatistics.minutesScale(): Int = maxOf(
+    60,
+    counts.filterKeys { it.unit == CounterUnit.MINUTES }.values.maxOf { it.max() },
+    sessions.maxOf { day -> day.sumOf { it.minutes } },
+)
 
 @PreviewLightDark
 @Composable
@@ -193,6 +231,7 @@ private fun StatisticsScreenPreview() {
                 week = WeekStatistics(
                     start = monday,
                     counts = CounterType.entries.associateWith { listOf(3, 2, 0, 5, 1, 0, 0) },
+                    sessions = List(7) { listOf(ExerciseSession(it.toLong(), Sport.JOGGING, 30)) },
                     varieties = mapOf(ProduceKind.VEGETABLE to 7, ProduceKind.FRUIT to 10),
                 ),
                 today = monday.plusDays(4),

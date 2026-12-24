@@ -65,4 +65,15 @@ class TrackingDaoTest {
             dao.weeksPerProduce().first().toSet(),
         )
     }
+
+    @Test
+    fun sessionsAreStoredAndRemovedIndividually() = runTest {
+        repeat(2) { dao.insertSession(StoredSession(day = 10, sport = "HIIT", minutes = 20)) }
+        dao.insertSession(StoredSession(day = 11, sport = "CARDIO", minutes = 30))
+        assertEquals(10L, dao.firstDay().first())
+
+        dao.deleteSession(dao.sessions(10, 10).first().first().id)
+
+        assertEquals(listOf("HIIT" to 20, "CARDIO" to 30), dao.sessions(10, 11).first().map { it.sport to it.minutes })
+    }
 }

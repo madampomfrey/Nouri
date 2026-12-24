@@ -1,11 +1,13 @@
 package de.irishaderer.nouri.data
 
 import android.content.Context
+import androidx.room3.AutoMigration
 import androidx.room3.Dao
 import androidx.room3.Database
 import androidx.room3.Entity
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
+import androidx.room3.PrimaryKey
 import androidx.room3.Query
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
@@ -20,6 +22,15 @@ data class DailyCount(val day: Long, val type: String, val count: Int)
 /** [week] ist der Montag der Woche als Epoch-Day, [name] der Name von [Produce]. */
 @Entity(tableName = "eaten_produce", primaryKeys = ["week", "name"])
 data class EatenProduce(val week: Long, val name: String)
+
+/** [sport] ist der Name von [Sport]. */
+@Entity(tableName = "exercise_session")
+data class StoredSession(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val day: Long,
+    val sport: String,
+    val minutes: Int,
+)
 
 /** In wie vielen Wochen die Sorte [name] abgehakt wurde. */
 data class ProduceWeeks(val name: String, val weeks: Int)
@@ -42,6 +53,8 @@ interface TrackingDao {
             SELECT MIN(day) AS entry_day FROM daily_count WHERE count > 0
             UNION ALL
             SELECT MIN(week) AS entry_day FROM eaten_produce
+            UNION ALL
+            SELECT MIN(day) AS entry_day FROM exercise_session
         )
         """,
     )
@@ -64,9 +77,22 @@ interface TrackingDao {
 
     @Query("DELETE FROM eaten_produce WHERE week = :week AND name = :name")
     suspend fun deleteEaten(week: Long, name: String)
+
+    @Query("SELECT * FROM exercise_session WHERE day BETWEEN :from AND :to ORDER BY id")
+    fun sessions(from: Long, to: Long): Flow<List<StoredSession>>
+
+    @Insert
+    suspend fun insertSession(session: StoredSession)
+
+    @Query("DELETE FROM exercise_session WHERE id = :id")
+    suspend fun deleteSession(id: Long)
 }
 
-@Database(entities = [DailyCount::class, EatenProduce::class], version = 1)
+@Database(
+    entities = [DailyCount::class, EatenProduce::class, StoredSession::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class TrackingDatabase : RoomDatabase() {
     abstract fun trackingDao(): TrackingDao
 

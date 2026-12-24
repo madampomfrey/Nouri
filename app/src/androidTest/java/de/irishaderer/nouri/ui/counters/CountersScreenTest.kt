@@ -15,9 +15,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.ExerciseSession
 import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
+import de.irishaderer.nouri.data.Sport
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +30,8 @@ class CountersScreenTest {
 
     private val changes = mutableListOf<Pair<CounterType, Int>>()
     private val eatenChanges = mutableListOf<Pair<Produce, Boolean>>()
+    private val addedSessions = mutableListOf<Pair<Sport, Int>>()
+    private val removedSessions = mutableListOf<Long>()
 
     private fun showScreen(category: CounterCategory) = composeRule.setContent {
         CountersScreen(
@@ -37,6 +41,8 @@ class CountersScreenTest {
             ),
             onChange = { type, by -> changes += type to by },
             onEatenChange = { produce, eaten -> eatenChanges += produce to eaten },
+            onAddSession = { sport, minutes -> addedSessions += sport to minutes },
+            onRemoveSession = removedSessions::add,
         )
     }
 
@@ -120,5 +126,35 @@ class CountersScreenTest {
         composeRule.onNodeWithText("Abziehen").performClick()
 
         assertEquals(listOf(CounterType.EVERYDAY_MOVEMENT to -15), changes)
+    }
+
+    @Test
+    fun sessionNeedsSportAndMinutes() {
+        showScreen(CounterCategory.MOVEMENT)
+
+        composeRule.onNodeWithText("Einheit hinzufügen").performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("45")
+        composeRule.onNodeWithText("Hinzufügen").assertIsNotEnabled()
+        composeRule.onNodeWithText("Krafttraining").performClick()
+        composeRule.onNodeWithText("Hinzufügen").performClick()
+
+        assertEquals(listOf(Sport.STRENGTH to 45), addedSessions)
+    }
+
+    @Test
+    fun sessionsAreListedAndCanBeRemoved() {
+        composeRule.setContent {
+            ExerciseCard(
+                name = "Sporteinheiten",
+                sessions = listOf(ExerciseSession(1, Sport.HIIT, 20), ExerciseSession(2, Sport.SWIMMING, 40)),
+                onAdd = { _, _ -> },
+                onRemove = removedSessions::add,
+            )
+        }
+        composeRule.onNodeWithText("60 Min.").assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription("Schwimmen entfernen").performClick()
+
+        assertEquals(listOf(2L), removedSessions)
     }
 }

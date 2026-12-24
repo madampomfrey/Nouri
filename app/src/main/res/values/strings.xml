@@ -22,6 +22,16 @@
     <string name="minutes_label">Minuten</string>
     <string name="minutes_add">Hinzufügen</string>
     <string name="minutes_subtract">Abziehen</string>
+    <string name="cancel">Abbrechen</string>
+
+    <string name="session_add">Einheit hinzufügen</string>
+    <string name="session_title">Sporteinheit</string>
+    <string name="session_remove">%1$s entfernen</string>
+    <string name="sport_strength">Krafttraining</string>
+    <string name="sport_hiit">HIIT</string>
+    <string name="sport_cardio">Cardio</string>
+    <string name="sport_jogging">Joggen</string>
+    <string name="sport_swimming">Schwimmen</string>
 
     <string name="week_current">Diese Woche</string>
     <string name="week_range">%1$s – %2$s</string>
@@ -29,6 +39,8 @@
     <string name="week_next">Nächste Woche</string>
     <string name="statistics_total">Gesamt: %1$d</string>
     <string name="statistics_total_minutes" tools:ignore="PluralsCandidate">Gesamt: %1$d Min.</string>
+    <string name="statistics_exercise_minutes">Sportminuten</string>
+    <string name="statistics_sport" tools:ignore="PluralsCandidate">%1$d× · %2$d Min.</string>
     <string name="statistics_varieties">Verschiedene Sorten</string>
     <string name="statistics_goal">%1$d/%2$d</string>
     <string name="statistics_all_time">Gesamte Zeit</string>

@@ -5,6 +5,7 @@ import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
+import de.irishaderer.nouri.data.Sport
 
 /** So viele verschiedene Sorten sollen es pro Woche und Art sein. */
 internal const val WEEKLY_GOAL = 10
@@ -70,4 +71,14 @@ internal val Produce.label: Int
         Produce.PEACH -> R.string.fruit_peach
         Produce.PLUM -> R.string.fruit_plum
         Produce.GRAPES -> R.string.fruit_grapes
+    }
+
+@get:StringRes
+internal val Sport.label: Int
+    get() = when (this) {
+        Sport.STRENGTH -> R.string.sport_strength
+        Sport.HIIT -> R.string.sport_hiit
+        Sport.CARDIO -> R.string.sport_cardio
+        Sport.JOGGING -> R.string.sport_jogging
+        Sport.SWIMMING -> R.string.sport_swimming
     }

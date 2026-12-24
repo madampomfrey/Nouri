@@ -46,11 +46,16 @@ class RoomTrackingRepository(
     override val data: Flow<TrackingData> = afterImport {
         today.flatMapLatest { today ->
             val day = today.toEpochDay()
-            combine(dao.counts(day, day), dao.eatenNames(today.weekKey())) { counts, names ->
+            combine(
+                dao.counts(day, day),
+                dao.eatenNames(today.weekKey()),
+                dao.sessions(day, day),
+            ) { counts, names, sessions ->
                 val byType = counts.associate { it.type to it.count }
                 TrackingData(
                     counts = CounterType.entries.associateWith { byType[it.storageKey] ?: 0 },
                     eatenProduce = names.toProduce(),
+                    sessions = sessions.mapNotNull { it.toSession() },
                 )
             }
         }.distinctUntilChanged()
@@ -69,14 +74,23 @@ class RoomTrackingRepository(
 
     override fun week(start: LocalDate): Flow<WeekStatistics> = afterImport {
         val days = List(7) { start.plusDays(it.toLong()).toEpochDay() }
-        combine(dao.counts(days.first(), days.last()), dao.eatenNames(start.weekKey())) { counts, names ->
+        combine(
+            dao.counts(days.first(), days.last()),
+            dao.eatenNames(start.weekKey()),
+            dao.sessions(days.first(), days.last()),
+        ) { counts, names, stored ->
             val byTypeAndDay = counts.associate { (it.type to it.day) to it.count }
             val produce = names.toProduce()
+            val sessions = days.map { day -> stored.filter { it.day == day }.mapNotNull { it.toSession() } }
             WeekStatistics(
                 start = start,
                 counts = CounterType.entries.associateWith { type ->
-                    days.map { byTypeAndDay[type.storageKey to it] ?: 0 }
+                    days.mapIndexed { index, day ->
+                        val count = byTypeAndDay[type.storageKey to day] ?: 0
+                        if (type.unit == CounterUnit.SESSIONS) count + sessions[index].size else count
+                    }
                 },
+                sessions = sessions,
                 varieties = ProduceKind.entries.associateWith { kind -> produce.count { it.kind == kind } },
             )
         }
@@ -96,6 +110,15 @@ class RoomTrackingRepository(
         ensureImported()
         dao.changeCount(now().toLocalDate().toEpochDay(), type.storageKey, by)
     }
+
+    override suspend fun addSession(sport: Sport, minutes: Int) {
+        ensureImported()
+        dao.insertSession(
+            StoredSession(day = now().toLocalDate().toEpochDay(), sport = sport.name, minutes = minutes),
+        )
+    }
+
+    override suspend fun removeSession(id: Long) = dao.deleteSession(id)
 
     private fun <T> afterImport(source: () -> Flow<T>): Flow<T> = flow {
         ensureImported()
@@ -119,3 +142,7 @@ private fun List<String>.toProduce(): Set<Produce> {
     val names = toSet()
     return Produce.entries.filterTo(mutableSetOf()) { it.name in names }
 }
+
+/** Null, wenn es die Sportart in der App nicht mehr gibt. */
+private fun StoredSession.toSession(): ExerciseSession? =
+    Sport.entries.find { it.name == sport }?.let { ExerciseSession(id, it, minutes) }

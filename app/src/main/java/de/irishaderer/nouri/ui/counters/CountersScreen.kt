@@ -34,6 +34,7 @@ import de.irishaderer.nouri.data.CounterUnit
 import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
+import de.irishaderer.nouri.data.Sport
 import de.irishaderer.nouri.ui.label
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
@@ -49,6 +50,8 @@ fun CountersRoute(
         uiState = uiState,
         onChange = viewModel::change,
         onEatenChange = viewModel::setEaten,
+        onAddSession = viewModel::addSession,
+        onRemoveSession = viewModel::removeSession,
         modifier = modifier,
     )
 }
@@ -59,6 +62,8 @@ fun CountersScreen(
     uiState: CountersUiState,
     onChange: (CounterType, Int) -> Unit,
     onEatenChange: (Produce, Boolean) -> Unit,
+    onAddSession: (Sport, Int) -> Unit,
+    onRemoveSession: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -83,6 +88,13 @@ fun CountersScreen(
                         )
 
                         CounterUnit.MINUTES -> MinutesCard(name, count, onChange = { onChange(type, it) })
+
+                        CounterUnit.SESSIONS -> ExerciseCard(
+                            name = name,
+                            sessions = uiState.data.sessions,
+                            onAdd = onAddSession,
+                            onRemove = onRemoveSession,
+                        )
                     }
                 }
                 if (category == CounterCategory.FOOD) {
@@ -140,6 +152,8 @@ private fun CountersScreenPreview() {
             uiState = CountersUiState.Ready(TrackingData(CounterType.entries.associateWith { it.ordinal })),
             onChange = { _, _ -> },
             onEatenChange = { _, _ -> },
+            onAddSession = { _, _ -> },
+            onRemoveSession = {},
         )
     }
 }

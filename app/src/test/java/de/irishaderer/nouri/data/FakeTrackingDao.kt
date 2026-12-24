@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.update
 class FakeTrackingDao : TrackingDao {
     private val counts = MutableStateFlow(emptyMap<Pair<Long, String>, Int>())
     private val eaten = MutableStateFlow(emptySet<EatenProduce>())
+    private val sessions = MutableStateFlow(emptyList<StoredSession>())
 
     override fun counts(from: Long, to: Long): Flow<List<DailyCount>> = counts.map { all ->
         all.filterKeys { it.first in from..to }.map { (key, count) -> DailyCount(key.first, key.second, count) }
@@ -21,8 +22,8 @@ class FakeTrackingDao : TrackingDao {
         all.groupBy { it.name }.map { (name, weeks) -> ProduceWeeks(name, weeks.size) }
     }
 
-    override fun firstDay(): Flow<Long?> = combine(counts, eaten) { counts, eaten ->
-        (counts.filterValues { it > 0 }.keys.map { it.first } + eaten.map { it.week }).minOrNull()
+    override fun firstDay(): Flow<Long?> = combine(counts, eaten, sessions) { counts, eaten, sessions ->
+        (counts.filterValues { it > 0 }.keys.map { it.first } + eaten.map { it.week } + sessions.map { it.day }).minOrNull()
     }
 
     override suspend fun insertCounts(counts: List<DailyCount>) =
@@ -35,4 +36,12 @@ class FakeTrackingDao : TrackingDao {
 
     override suspend fun deleteEaten(week: Long, name: String) =
         eaten.update { it - EatenProduce(week, name) }
+
+    override fun sessions(from: Long, to: Long): Flow<List<StoredSession>> =
+        sessions.map { all -> all.filter { it.day in from..to } }
+
+    override suspend fun insertSession(session: StoredSession) =
+        sessions.update { it + session.copy(id = (it.maxOfOrNull { old -> old.id } ?: 0) + 1) }
+
+    override suspend fun deleteSession(id: Long) = sessions.update { all -> all.filter { it.id != id } }
 }

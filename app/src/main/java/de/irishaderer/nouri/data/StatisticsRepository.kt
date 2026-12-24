@@ -8,11 +8,14 @@ import kotlinx.coroutines.flow.Flow
  *
  * @property start Montag der Woche.
  * @property counts Je Zähler sieben Stände von Montag bis Sonntag.
+ * @property sessions Je Tag die Sporteinheiten von Montag bis Sonntag. In [counts] sind sie mitgezählt,
+ * zusammen mit Einheiten aus Versionen, die noch keine Sportart kannten.
  * @property varieties Anzahl verschiedener Sorten je Art.
  */
 data class WeekStatistics(
     val start: LocalDate,
     val counts: Map<CounterType, List<Int>>,
+    val sessions: List<List<ExerciseSession>>,
     val varieties: Map<ProduceKind, Int>,
 )
 

@@ -10,6 +10,7 @@ import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.TrackingRepository
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.Produce
+import de.irishaderer.nouri.data.Sport
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -33,6 +34,14 @@ class CountersViewModel(private val repository: TrackingRepository) : ViewModel(
 
     fun setEaten(produce: Produce, eaten: Boolean) {
         viewModelScope.launch { repository.setEaten(produce, eaten) }
+    }
+
+    fun addSession(sport: Sport, minutes: Int) {
+        viewModelScope.launch { repository.addSession(sport, minutes) }
+    }
+
+    fun removeSession(id: Long) {
+        viewModelScope.launch { repository.removeSession(id) }
     }
 
     companion object {

@@ -106,14 +106,11 @@ private fun MinutesDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(
-                value = input,
-                onValueChange = { text -> input = text.filter { it in '0'..'9' }.take(MAX_DIGITS) },
-                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                label = { Text(stringResource(R.string.minutes_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (value > 0) onConfirm(value) }),
+            MinutesField(
+                input = input,
+                onInputChange = { input = it },
+                onDone = { if (value > 0) onConfirm(value) },
+                modifier = Modifier.focusRequester(focusRequester),
             )
         },
         confirmButton = {
@@ -127,6 +124,25 @@ private fun MinutesDialog(
                 Text(stringResource(R.string.minutes_subtract))
             }
         },
+    )
+}
+
+/** Nimmt nur Ziffern an. */
+@Composable
+internal fun MinutesField(
+    input: String,
+    onInputChange: (String) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = input,
+        onValueChange = { text -> onInputChange(text.filter { it in '0'..'9' }.take(MAX_DIGITS)) },
+        modifier = modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.minutes_label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
     )
 }
 

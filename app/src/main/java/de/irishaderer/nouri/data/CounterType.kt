@@ -2,7 +2,8 @@ package de.irishaderer.nouri.data
 
 enum class CounterCategory { FOOD, MOVEMENT }
 
-enum class CounterUnit { TIMES, MINUTES }
+/** Bei [SESSIONS] wird jede Sporteinheit einzeln als [ExerciseSession] gespeichert. */
+enum class CounterUnit { TIMES, MINUTES, SESSIONS }
 
 /** Was gezählt wird. [storageKey] steht in gespeicherten Daten und darf sich nicht ändern. */
 enum class CounterType(
@@ -14,5 +15,5 @@ enum class CounterType(
     FRUIT("Obst", CounterCategory.FOOD),
     MEAT("Fleisch", CounterCategory.FOOD),
     EVERYDAY_MOVEMENT("Alltagsbewegung", CounterCategory.MOVEMENT, CounterUnit.MINUTES),
-    EXERCISE("Sport", CounterCategory.MOVEMENT),
+    EXERCISE("Sport", CounterCategory.MOVEMENT, CounterUnit.SESSIONS),
 }

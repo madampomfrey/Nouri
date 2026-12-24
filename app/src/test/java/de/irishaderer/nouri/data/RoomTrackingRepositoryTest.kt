@@ -189,4 +189,25 @@ class RoomTrackingRepositoryTest {
         repository.change(CounterType.EVERYDAY_MOVEMENT, -100)
         assertEquals(0, minutes())
     }
+
+    @Test
+    fun sessionsBelongToTheirDayAndCountInTheStatistics() = runTest {
+        val repository = createRepository()
+        val monday = LocalDate.of(2026, 12, 21)
+        // Einheit aus einer Version ohne Sportarten
+        repository.change(CounterType.EXERCISE, 1)
+        repository.addSession(Sport.JOGGING, 30)
+        repository.addSession(Sport.HIIT, 20)
+        repository.removeSession(repository.data.first().sessions.last().id)
+        assertEquals(listOf(ExerciseSession(1, Sport.JOGGING, 30)), repository.data.first().sessions)
+
+        // Freitag 1 Uhr
+        delay(3.hours)
+        assertEquals(emptyList<ExerciseSession>(), repository.data.first().sessions)
+        repository.addSession(Sport.SWIMMING, 45)
+
+        val week = repository.week(monday).first()
+        assertEquals(listOf(0, 0, 0, 2, 1, 0, 0), week.counts[CounterType.EXERCISE])
+        assertEquals(listOf(0, 0, 0, 30, 45, 0, 0), week.sessions.map { day -> day.sumOf { it.minutes } })
+    }
 }
