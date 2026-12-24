@@ -38,6 +38,7 @@ import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.data.Sport
 import de.irishaderer.nouri.data.WeekStatistics
+import de.irishaderer.nouri.ui.MovementGoalCard
 import de.irishaderer.nouri.ui.WEEKLY_GOAL
 import de.irishaderer.nouri.ui.label
 import de.irishaderer.nouri.ui.theme.NouriTheme
@@ -85,6 +86,7 @@ fun StatisticsScreen(
                 CountCard(type, week, uiState.today)
             }
             item(key = "exercise-minutes") { ExerciseMinutesCard(week, uiState.today) }
+            item(key = "movement-goal") { MovementGoalCard(week.movementMinutes) }
             item(key = "varieties") { VarietiesCard(week.varieties) }
             item(key = "all-time") {
                 Text(

@@ -48,14 +48,16 @@ class RoomTrackingRepository(
             val day = today.toEpochDay()
             combine(
                 dao.counts(day, day),
+                week(today.startOfWeek()),
                 dao.eatenNames(today.weekKey()),
                 dao.sessions(day, day),
-            ) { counts, names, sessions ->
+            ) { counts, week, names, sessions ->
                 val byType = counts.associate { it.type to it.count }
                 TrackingData(
                     counts = CounterType.entries.associateWith { byType[it.storageKey] ?: 0 },
                     eatenProduce = names.toProduce(),
                     sessions = sessions.mapNotNull { it.toSession() },
+                    movementMinutesThisWeek = week.movementMinutes,
                 )
             }
         }.distinctUntilChanged()

@@ -24,6 +24,10 @@
     <string name="minutes_subtract">Abziehen</string>
     <string name="cancel">Abbrechen</string>
 
+    <string name="movement_goal_title">Wochenziel Bewegung</string>
+    <string name="movement_goal_progress" tools:ignore="PluralsCandidate">%1$d von %2$d Min.</string>
+    <string name="movement_goal_reached" tools:ignore="PluralsCandidate">%1$d von %2$d Min. – Ziel erreicht!</string>
+
     <string name="session_add">Einheit hinzufügen</string>
     <string name="session_title">Sporteinheit</string>
     <string name="session_remove">%1$s entfernen</string>

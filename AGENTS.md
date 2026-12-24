@@ -35,6 +35,7 @@ Code in `app/src/main/java/de/irishaderer/nouri/`:
 - `ui/NouriApp.kt`: Grundgerüst und Navigation. Ein neuer Tab ist ein Eintrag in `Destination` und ein Zweig im `when`.
 - `ui/counters/`: Zähler, je Tab nach `CounterCategory` gefiltert (Tabs „Nahrung“ und „Bewegung“). `CounterUnit` legt fest, ob eine Zahl (`CounterCard`), Minuten (`MinutesCard`) oder einzelne Sporteinheiten mit Sportart und Dauer (`ExerciseCard`) erfasst werden. Neue Sportarten kommen in `Sport`, `strings.xml` und `Sport.label`. `CountersRoute` verbindet das ViewModel, `CountersScreen` ist zustandslos und damit testbar. `ProduceCard` ist die aufklappbare Liste für „Gemüsesorten“ und „Obstsorten“ mit dem Wochenziel von je 10 Sorten. Neue Sorten kommen alphabetisch in `Produce`, `strings.xml` und `Produce.label` (`ui/Labels.kt`).
 - `ui/statistics/`: Tab „Statistik“ mit Wochenansicht. `WeekBarChart` (Balken) und `ProduceRankingCard` (Kreisdiagramm der häufigsten Sorten über die gesamte Zeit) kommen ohne zusätzliche Bibliothek aus.
+- `ui/MovementGoalCard.kt`: Wochenziel von 150 Minuten, Alltagsbewegung und Sport zusammen. Steht in „Bewegung“ und „Statistik“.
 - `ui/theme/`: Farben für hell und dunkel.
 
 ## Konventionen

@@ -35,6 +35,7 @@ import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.data.Sport
+import de.irishaderer.nouri.ui.MovementGoalCard
 import de.irishaderer.nouri.ui.label
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
@@ -76,6 +77,9 @@ fun CountersScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (category == CounterCategory.MOVEMENT) {
+                    item(key = "movement-goal") { MovementGoalCard(uiState.data.movementMinutesThisWeek) }
+                }
                 items(CounterType.entries.filter { it.category == category }, key = { it.name }) { type ->
                     val name = stringResource(type.label)
                     val count = uiState.data.counts.getValue(type)

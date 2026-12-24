@@ -20,6 +20,7 @@ import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.data.Sport
+import de.irishaderer.nouri.ui.MovementGoalCard
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -156,5 +157,16 @@ class CountersScreenTest {
         composeRule.onNodeWithContentDescription("Schwimmen entfernen").performClick()
 
         assertEquals(listOf(2L), removedSessions)
+    }
+
+    @Test
+    fun movementGoalShowsProgressUntilReached() {
+        var minutes by mutableStateOf(149)
+        composeRule.setContent { MovementGoalCard(minutes) }
+        composeRule.onNodeWithText("149 von 150 Min.").assertIsDisplayed()
+
+        minutes = 150
+
+        composeRule.onNodeWithText("150 von 150 Min. – Ziel erreicht!").assertIsDisplayed()
     }
 }

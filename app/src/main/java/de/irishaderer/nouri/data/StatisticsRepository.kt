@@ -17,7 +17,12 @@ data class WeekStatistics(
     val counts: Map<CounterType, List<Int>>,
     val sessions: List<List<ExerciseSession>>,
     val varieties: Map<ProduceKind, Int>,
-)
+) {
+    /** Alltagsbewegung und Sport zusammen. */
+    val movementMinutes: Int
+        get() = counts.filterKeys { it.unit == CounterUnit.MINUTES }.values.sumOf { it.sum() } +
+            sessions.flatten().sumOf { it.minutes }
+}
 
 interface StatisticsRepository {
     val today: Flow<LocalDate>

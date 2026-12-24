@@ -7,12 +7,14 @@ import kotlinx.coroutines.flow.Flow
  *
  * @property counts Stände des heutigen Tages, enthält immer alle [CounterType].
  * @property sessions Heutige Sporteinheiten in der Reihenfolge ihrer Eingabe.
+ * @property movementMinutesThisWeek Alltagsbewegung und Sport seit Montag zusammen.
  * @property eatenProduce In dieser Woche gegessene Sorten. Die Woche beginnt am Montag.
  */
 data class TrackingData(
     val counts: Map<CounterType, Int> = CounterType.entries.associateWith { 0 },
     val eatenProduce: Set<Produce> = emptySet(),
     val sessions: List<ExerciseSession> = emptyList(),
+    val movementMinutesThisWeek: Int = 0,
 )
 
 interface TrackingRepository {
