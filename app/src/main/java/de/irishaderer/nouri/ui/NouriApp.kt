@@ -23,7 +23,7 @@ import de.irishaderer.nouri.ui.counters.CountersRoute
 import de.irishaderer.nouri.ui.veggies.VeggiesScreen
 
 private enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
-    FOOD(R.string.tab_food, R.drawable.ic_list),
+    FOOD(R.string.tab_food, R.drawable.ic_ramen_dining),
     MOVEMENT(R.string.tab_movement, R.drawable.ic_directions_run),
     VEGGIES(R.string.tab_veggies, R.drawable.ic_check_circle),
 }
