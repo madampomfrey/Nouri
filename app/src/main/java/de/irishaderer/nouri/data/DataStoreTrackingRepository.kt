@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 
 /**
- * Speichert die Zähler mit ihrem Tag und die Gemüsesorten mit ihrer Woche. Außerhalb dieses
+ * Speichert die Zähler mit ihrem Tag und die Obst- und Gemüsesorten mit ihrer Woche. Außerhalb dieses
  * Zeitraums gelten sie als leer. So braucht das Zurücksetzen keinen Hintergrunddienst.
  */
 class DataStoreTrackingRepository(
@@ -31,8 +31,8 @@ class DataStoreTrackingRepository(
             val today = now().toLocalDate()
             TrackingData(
                 counts = CounterType.entries.associateWith { preferences.count(it, today) },
-                eatenVegetables = preferences.eatenNames(today).let { names ->
-                    Vegetable.entries.filterTo(mutableSetOf()) { it.name in names }
+                eatenProduce = preferences.eatenNames(today).let { names ->
+                    Produce.entries.filterTo(mutableSetOf()) { it.name in names }
                 },
             )
         }.distinctUntilChanged()
@@ -41,13 +41,13 @@ class DataStoreTrackingRepository(
 
     override suspend fun decrease(type: CounterType) = change(type, by = -1)
 
-    override suspend fun setEaten(vegetable: Vegetable, eaten: Boolean) {
+    override suspend fun setEaten(produce: Produce, eaten: Boolean) {
         dataStore.edit { preferences ->
             val today = now().toLocalDate()
             val names = preferences.eatenNames(today)
-            preferences[EATEN_VEGETABLES_KEY] =
-                if (eaten) names + vegetable.name else names - vegetable.name
-            preferences[VEGETABLE_WEEK_KEY] = today.startOfWeek().toEpochDay()
+            preferences[EATEN_PRODUCE_KEY] =
+                if (eaten) names + produce.name else names - produce.name
+            preferences[PRODUCE_WEEK_KEY] = today.startOfWeek().toEpochDay()
         }
     }
 
@@ -78,10 +78,11 @@ private const val MAX_CHECK_INTERVAL_MILLIS = 60_000L
 /** Tag der gespeicherten Zähler als [LocalDate.toEpochDay]. */
 internal val COUNT_DAY_KEY = longPreferencesKey("countDay")
 
-/** Erster Tag der Woche, zu der die Gemüsesorten gehören, als [LocalDate.toEpochDay]. */
-internal val VEGETABLE_WEEK_KEY = longPreferencesKey("vegetableWeek")
+/** Erster Tag der Woche, zu der die Obst- und Gemüsesorten gehören, als [LocalDate.toEpochDay]. */
+internal val PRODUCE_WEEK_KEY = longPreferencesKey("vegetableWeek")
 
-private val EATEN_VEGETABLES_KEY = stringSetPreferencesKey("eatenVegetables")
+/** Enthält auch Obst. Der Name stammt aus der Zeit, als es nur Gemüsesorten gab. */
+private val EATEN_PRODUCE_KEY = stringSetPreferencesKey("eatenVegetables")
 
 private val CounterType.preferencesKey get() = intPreferencesKey(storageKey)
 
@@ -93,8 +94,8 @@ private fun Preferences.count(type: CounterType, today: LocalDate): Int =
     if (this[COUNT_DAY_KEY] == today.toEpochDay()) this[type.preferencesKey] ?: 0 else 0
 
 private fun Preferences.eatenNames(today: LocalDate): Set<String> =
-    if (this[VEGETABLE_WEEK_KEY] == today.startOfWeek().toEpochDay()) {
-        this[EATEN_VEGETABLES_KEY].orEmpty()
+    if (this[PRODUCE_WEEK_KEY] == today.startOfWeek().toEpochDay()) {
+        this[EATEN_PRODUCE_KEY].orEmpty()
     } else {
         emptySet()
     }

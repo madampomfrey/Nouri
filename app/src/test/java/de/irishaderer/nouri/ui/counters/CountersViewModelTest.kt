@@ -3,7 +3,7 @@ package de.irishaderer.nouri.ui.counters
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.TrackingRepository
-import de.irishaderer.nouri.data.Vegetable
+import de.irishaderer.nouri.data.Produce
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -47,11 +47,11 @@ class CountersViewModelTest {
         viewModel.increase(CounterType.EXERCISE)
         viewModel.increase(CounterType.EXERCISE)
         viewModel.decrease(CounterType.EXERCISE)
-        viewModel.setEaten(Vegetable.CARROT, true)
+        viewModel.setEaten(Produce.CARROT, true)
 
         val data = (viewModel.uiState.value as CountersUiState.Ready).data
         assertEquals(1, data.counts[CounterType.EXERCISE])
-        assertEquals(setOf(Vegetable.CARROT), data.eatenVegetables)
+        assertEquals(setOf(Produce.CARROT), data.eatenProduce)
     }
 }
 
@@ -68,9 +68,9 @@ private class FakeTrackingRepository : TrackingRepository {
 
     override suspend fun decrease(type: CounterType) = change(type, -1)
 
-    override suspend fun setEaten(vegetable: Vegetable, eaten: Boolean) = update {
+    override suspend fun setEaten(produce: Produce, eaten: Boolean) = update {
         it.copy(
-            eatenVegetables = if (eaten) it.eatenVegetables + vegetable else it.eatenVegetables - vegetable,
+            eatenProduce = if (eaten) it.eatenProduce + produce else it.eatenProduce - produce,
         )
     }
 

@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.Flow
  * Aktuell gültige Einträge.
  *
  * @property counts Stände des heutigen Tages, enthält immer alle [CounterType].
- * @property eatenVegetables In dieser Woche gegessene Sorten. Die Woche beginnt am Montag.
+ * @property eatenProduce In dieser Woche gegessene Sorten. Die Woche beginnt am Montag.
  */
 data class TrackingData(
     val counts: Map<CounterType, Int> = CounterType.entries.associateWith { 0 },
-    val eatenVegetables: Set<Vegetable> = emptySet(),
+    val eatenProduce: Set<Produce> = emptySet(),
 )
 
 interface TrackingRepository {
@@ -21,5 +21,5 @@ interface TrackingRepository {
     /** Verringert den Stand, aber nie unter 0. */
     suspend fun decrease(type: CounterType)
 
-    suspend fun setEaten(vegetable: Vegetable, eaten: Boolean)
+    suspend fun setEaten(produce: Produce, eaten: Boolean)
 }

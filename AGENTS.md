@@ -33,7 +33,7 @@ Code in `app/src/main/java/de/irishaderer/nouri/`:
 - `NouriApplication`: erzeugt das Repository (manuelle Dependency Injection, kein Hilt).
 - `data/`: `TrackingRepository` liefert die aktuell gültigen Einträge (`TrackingData`), dazu die DataStore-Umsetzung samt Migration.
 - `ui/NouriApp.kt`: Grundgerüst und Navigation. Ein neuer Tab ist ein Eintrag in `Destination` und ein Zweig im `when`.
-- `ui/counters/`: Zähler, je Tab nach `CounterCategory` gefiltert (Tabs „Nahrung“ und „Bewegung“). `CountersRoute` verbindet das ViewModel, `CountersScreen` ist zustandslos und damit testbar. `VegetableCard` ist die aufklappbare Liste „Gemüsesorten“ im Tab „Nahrung“ mit dem Wochenziel von 10 Sorten.
+- `ui/counters/`: Zähler, je Tab nach `CounterCategory` gefiltert (Tabs „Nahrung“ und „Bewegung“). `CountersRoute` verbindet das ViewModel, `CountersScreen` ist zustandslos und damit testbar. `ProduceCard` ist die aufklappbare Liste für „Gemüsesorten“ und „Obstsorten“ mit dem Wochenziel von je 10 Sorten. Neue Sorten kommen alphabetisch in `Produce`, `strings.xml` und `Produce.label`.
 - `ui/theme/`: Farben für hell und dunkel.
 
 ## Konventionen
@@ -46,7 +46,7 @@ Code in `app/src/main/java/de/irishaderer/nouri/`:
 
 ## Gespeicherte Daten
 
-Alles liegt im Preferences DataStore `counters`. Die Zähler gelten nur für ihren Tag (`countDay`), die abgehakten Gemüsesorten nur für ihre Woche (`vegetableWeek`, Beginn Montag 0 Uhr). Außerhalb davon gelten sie als leer, ein Hintergrunddienst ist nicht nötig. `CounterType.storageKey` und die Namen in `Vegetable` nicht ändern, sonst verlieren Nutzer ihre Stände. `counterMigrations` übernimmt die Werte älterer Versionen und muss bleiben. Zähler dürfen nicht unter 0 fallen.
+Alles liegt im Preferences DataStore `counters`. Die Zähler gelten nur für ihren Tag (`countDay`), die abgehakten Obst- und Gemüsesorten nur für ihre Woche (`vegetableWeek`, Beginn Montag 0 Uhr). Außerhalb davon gelten sie als leer, ein Hintergrunddienst ist nicht nötig. `CounterType.storageKey` und die Namen in `Produce` nicht ändern, sonst verlieren Nutzer ihre Stände. `counterMigrations` übernimmt die Werte älterer Versionen und muss bleiben. Zähler dürfen nicht unter 0 fallen.
 
 ## Git
 

@@ -31,7 +31,7 @@ internal fun counterMigrations(context: Context): List<DataMigration<Preferences
         keysToMigrate = setOf(CounterType.EXERCISE.storageKey),
     ),
     AssignCountsToToday,
-    AssignVegetablesToWeek(),
+    AssignProduceToWeek(),
 )
 
 /** Bis Version 2.0 hatten die Stände keinen Tag. Sie gelten noch am Tag des Updates. */
@@ -50,22 +50,22 @@ private object AssignCountsToToday : DataMigration<Preferences> {
  * Ordnet Gemüsesorten älterer Versionen der Woche ab Montag zu. In 2.5 und 2.6 galten sie nur
  * für den Tag der Zähler, in 2.7 begann die Woche am Sonntag.
  */
-internal class AssignVegetablesToWeek(
+internal class AssignProduceToWeek(
     private val today: LocalDate = LocalDate.now(),
 ) : DataMigration<Preferences> {
     override suspend fun shouldMigrate(currentData: Preferences): Boolean {
-        val week = currentData[VEGETABLE_WEEK_KEY]?.let(LocalDate::ofEpochDay)
+        val week = currentData[PRODUCE_WEEK_KEY]?.let(LocalDate::ofEpochDay)
         return week == null || week.dayOfWeek != DayOfWeek.MONDAY
     }
 
     override suspend fun migrate(currentData: Preferences): Preferences =
         currentData.toMutablePreferences().apply {
-            val sunday = this[VEGETABLE_WEEK_KEY]?.let(LocalDate::ofEpochDay)
+            val sunday = this[PRODUCE_WEEK_KEY]?.let(LocalDate::ofEpochDay)
             val day = when {
                 sunday != null -> minOf(sunday.plusDays(1), today)
                 else -> this[COUNT_DAY_KEY]?.let(LocalDate::ofEpochDay) ?: today
             }
-            this[VEGETABLE_WEEK_KEY] = day.startOfWeek().toEpochDay()
+            this[PRODUCE_WEEK_KEY] = day.startOfWeek().toEpochDay()
         }
 
     override suspend fun cleanUp() = Unit

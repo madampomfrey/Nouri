@@ -33,31 +33,34 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import de.irishaderer.nouri.R
-import de.irishaderer.nouri.data.Vegetable
+import de.irishaderer.nouri.data.Produce
+import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
 /** So viele verschiedene Sorten sollen es pro Woche sein. */
 private const val WEEKLY_GOAL = 10
 
-/** Aufklappbare Liste, in der die in dieser Woche gegessenen Gemüsesorten abgehakt werden. */
+/** Aufklappbare Liste, in der die in dieser Woche gegessenen Sorten einer Art abgehakt werden. */
 @Composable
-internal fun VegetableCard(
-    eaten: Set<Vegetable>,
-    onEatenChange: (Vegetable, Boolean) -> Unit,
+internal fun ProduceCard(
+    kind: ProduceKind,
+    eaten: Set<Produce>,
+    onEatenChange: (Produce, Boolean) -> Unit,
     modifier: Modifier = Modifier,
     initiallyExpanded: Boolean = false,
 ) {
+    val items = Produce.entries.filter { it.kind == kind }
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
 
     Card(modifier.fillMaxWidth()) {
-        Header(expanded, eaten.size, onClick = { expanded = !expanded })
+        Header(stringResource(kind.title), expanded, eaten.count { it.kind == kind }, onClick = { expanded = !expanded })
         AnimatedVisibility(expanded) {
             Column(Modifier.padding(bottom = 8.dp)) {
-                Vegetable.entries.forEach { vegetable ->
-                    VegetableRow(
-                        name = stringResource(vegetable.label),
-                        checked = vegetable in eaten,
-                        onCheckedChange = { onEatenChange(vegetable, it) },
+                items.forEach { produce ->
+                    ProduceRow(
+                        name = stringResource(produce.label),
+                        checked = produce in eaten,
+                        onCheckedChange = { onEatenChange(produce, it) },
                     )
                 }
             }
@@ -66,7 +69,7 @@ internal fun VegetableCard(
 }
 
 @Composable
-private fun Header(expanded: Boolean, eatenCount: Int, onClick: () -> Unit) {
+private fun Header(title: String, expanded: Boolean, eatenCount: Int, onClick: () -> Unit) {
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
     val state = stringResource(if (expanded) R.string.list_expanded else R.string.list_collapsed)
 
@@ -79,10 +82,10 @@ private fun Header(expanded: Boolean, eatenCount: Int, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.vegetables_title), style = MaterialTheme.typography.titleLarge)
+            Text(title, style = MaterialTheme.typography.titleLarge)
             Text(
                 text = stringResource(
-                    if (eatenCount >= WEEKLY_GOAL) R.string.vegetables_goal_reached else R.string.vegetables_progress,
+                    if (eatenCount >= WEEKLY_GOAL) R.string.produce_goal_reached else R.string.produce_progress,
                     eatenCount,
                     WEEKLY_GOAL,
                 ),
@@ -105,7 +108,7 @@ private fun Header(expanded: Boolean, eatenCount: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun VegetableRow(name: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun ProduceRow(name: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -121,34 +124,62 @@ private fun VegetableRow(name: String, checked: Boolean, onCheckedChange: (Boole
 }
 
 @get:StringRes
-private val Vegetable.label: Int
+private val ProduceKind.title: Int
     get() = when (this) {
-        Vegetable.AUBERGINE -> R.string.vegetable_aubergine
-        Vegetable.CAULIFLOWER -> R.string.vegetable_cauliflower
-        Vegetable.BEANS -> R.string.vegetable_beans
-        Vegetable.BROCCOLI -> R.string.vegetable_broccoli
-        Vegetable.PEAS -> R.string.vegetable_peas
-        Vegetable.GREEN_BEANS -> R.string.vegetable_green_beans
-        Vegetable.CUCUMBER -> R.string.vegetable_cucumber
-        Vegetable.CARROT -> R.string.vegetable_carrot
-        Vegetable.KOHLRABI -> R.string.vegetable_kohlrabi
-        Vegetable.PUMPKIN -> R.string.vegetable_pumpkin
-        Vegetable.LEEK -> R.string.vegetable_leek
-        Vegetable.BELL_PEPPER -> R.string.vegetable_bell_pepper
-        Vegetable.MUSHROOMS -> R.string.vegetable_mushrooms
-        Vegetable.RED_CABBAGE -> R.string.vegetable_red_cabbage
-        Vegetable.LETTUCE -> R.string.vegetable_lettuce
-        Vegetable.SPINACH -> R.string.vegetable_spinach
-        Vegetable.POINTED_CABBAGE -> R.string.vegetable_pointed_cabbage
-        Vegetable.TOMATO -> R.string.vegetable_tomato
-        Vegetable.ZUCCHINI -> R.string.vegetable_zucchini
-        Vegetable.ONION -> R.string.vegetable_onion
+        ProduceKind.VEGETABLE -> R.string.vegetables_title
+        ProduceKind.FRUIT -> R.string.fruits_title
+    }
+
+@get:StringRes
+private val Produce.label: Int
+    get() = when (this) {
+        Produce.AUBERGINE -> R.string.vegetable_aubergine
+        Produce.CAULIFLOWER -> R.string.vegetable_cauliflower
+        Produce.BEANS -> R.string.vegetable_beans
+        Produce.BROCCOLI -> R.string.vegetable_broccoli
+        Produce.PEAS -> R.string.vegetable_peas
+        Produce.GREEN_BEANS -> R.string.vegetable_green_beans
+        Produce.CUCUMBER -> R.string.vegetable_cucumber
+        Produce.CARROT -> R.string.vegetable_carrot
+        Produce.KOHLRABI -> R.string.vegetable_kohlrabi
+        Produce.PUMPKIN -> R.string.vegetable_pumpkin
+        Produce.LEEK -> R.string.vegetable_leek
+        Produce.BELL_PEPPER -> R.string.vegetable_bell_pepper
+        Produce.MUSHROOMS -> R.string.vegetable_mushrooms
+        Produce.RED_CABBAGE -> R.string.vegetable_red_cabbage
+        Produce.LETTUCE -> R.string.vegetable_lettuce
+        Produce.SPINACH -> R.string.vegetable_spinach
+        Produce.POINTED_CABBAGE -> R.string.vegetable_pointed_cabbage
+        Produce.TOMATO -> R.string.vegetable_tomato
+        Produce.ZUCCHINI -> R.string.vegetable_zucchini
+        Produce.ONION -> R.string.vegetable_onion
+
+        Produce.PINEAPPLE -> R.string.fruit_pineapple
+        Produce.APPLE -> R.string.fruit_apple
+        Produce.APRICOT -> R.string.fruit_apricot
+        Produce.BANANA -> R.string.fruit_banana
+        Produce.PEAR -> R.string.fruit_pear
+        Produce.BLUEBERRIES -> R.string.fruit_blueberries
+        Produce.BLACKBERRIES -> R.string.fruit_blackberries
+        Produce.STRAWBERRIES -> R.string.fruit_strawberries
+        Produce.GRAPEFRUIT -> R.string.fruit_grapefruit
+        Produce.RASPBERRIES -> R.string.fruit_raspberries
+        Produce.CURRANTS -> R.string.fruit_currants
+        Produce.CHERRIES -> R.string.fruit_cherries
+        Produce.KIWI -> R.string.fruit_kiwi
+        Produce.MANDARIN -> R.string.fruit_mandarin
+        Produce.MANGO -> R.string.fruit_mango
+        Produce.MELON -> R.string.fruit_melon
+        Produce.ORANGE -> R.string.fruit_orange
+        Produce.PEACH -> R.string.fruit_peach
+        Produce.PLUM -> R.string.fruit_plum
+        Produce.GRAPES -> R.string.fruit_grapes
     }
 
 @PreviewLightDark
 @Composable
-private fun VegetableCardPreview() {
+private fun ProduceCardPreview() {
     NouriTheme {
-        VegetableCard(setOf(Vegetable.CARROT), { _, _ -> }, initiallyExpanded = true)
+        ProduceCard(ProduceKind.VEGETABLE, setOf(Produce.CARROT), { _, _ -> }, initiallyExpanded = true)
     }
 }

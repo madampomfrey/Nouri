@@ -32,7 +32,8 @@ import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.TrackingData
-import de.irishaderer.nouri.data.Vegetable
+import de.irishaderer.nouri.data.Produce
+import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
 @Composable
@@ -58,7 +59,7 @@ fun CountersScreen(
     uiState: CountersUiState,
     onIncrease: (CounterType) -> Unit,
     onDecrease: (CounterType) -> Unit,
-    onEatenChange: (Vegetable, Boolean) -> Unit,
+    onEatenChange: (Produce, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -80,8 +81,8 @@ fun CountersScreen(
                     )
                 }
                 if (category == CounterCategory.FOOD) {
-                    item(key = "vegetables") {
-                        VegetableCard(uiState.data.eatenVegetables, onEatenChange)
+                    items(ProduceKind.entries, key = { "produce-${it.name}" }) { kind ->
+                        ProduceCard(kind, uiState.data.eatenProduce, onEatenChange)
                     }
                 }
             }

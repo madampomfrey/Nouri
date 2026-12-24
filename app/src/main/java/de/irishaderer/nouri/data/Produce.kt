@@ -1,0 +1,48 @@
+package de.irishaderer.nouri.data
+
+enum class ProduceKind { VEGETABLE, FRUIT }
+
+/** Abhakbare Gemüse- und Obstsorten. Der Name wird gespeichert und darf sich nicht ändern. */
+enum class Produce(val kind: ProduceKind) {
+    AUBERGINE(ProduceKind.VEGETABLE),
+    CAULIFLOWER(ProduceKind.VEGETABLE),
+    BEANS(ProduceKind.VEGETABLE),
+    BROCCOLI(ProduceKind.VEGETABLE),
+    PEAS(ProduceKind.VEGETABLE),
+    GREEN_BEANS(ProduceKind.VEGETABLE),
+    CUCUMBER(ProduceKind.VEGETABLE),
+    CARROT(ProduceKind.VEGETABLE),
+    KOHLRABI(ProduceKind.VEGETABLE),
+    PUMPKIN(ProduceKind.VEGETABLE),
+    LEEK(ProduceKind.VEGETABLE),
+    BELL_PEPPER(ProduceKind.VEGETABLE),
+    MUSHROOMS(ProduceKind.VEGETABLE),
+    RED_CABBAGE(ProduceKind.VEGETABLE),
+    LETTUCE(ProduceKind.VEGETABLE),
+    SPINACH(ProduceKind.VEGETABLE),
+    POINTED_CABBAGE(ProduceKind.VEGETABLE),
+    TOMATO(ProduceKind.VEGETABLE),
+    ZUCCHINI(ProduceKind.VEGETABLE),
+    ONION(ProduceKind.VEGETABLE),
+
+    PINEAPPLE(ProduceKind.FRUIT),
+    APPLE(ProduceKind.FRUIT),
+    APRICOT(ProduceKind.FRUIT),
+    BANANA(ProduceKind.FRUIT),
+    PEAR(ProduceKind.FRUIT),
+    BLUEBERRIES(ProduceKind.FRUIT),
+    BLACKBERRIES(ProduceKind.FRUIT),
+    STRAWBERRIES(ProduceKind.FRUIT),
+    GRAPEFRUIT(ProduceKind.FRUIT),
+    RASPBERRIES(ProduceKind.FRUIT),
+    CURRANTS(ProduceKind.FRUIT),
+    CHERRIES(ProduceKind.FRUIT),
+    KIWI(ProduceKind.FRUIT),
+    MANDARIN(ProduceKind.FRUIT),
+    MANGO(ProduceKind.FRUIT),
+    MELON(ProduceKind.FRUIT),
+    ORANGE(ProduceKind.FRUIT),
+    PEACH(ProduceKind.FRUIT),
+    PLUM(ProduceKind.FRUIT),
+    GRAPES(ProduceKind.FRUIT),
+}

@@ -14,7 +14,8 @@ import androidx.compose.ui.test.performScrollTo
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.TrackingData
-import de.irishaderer.nouri.data.Vegetable
+import de.irishaderer.nouri.data.Produce
+import de.irishaderer.nouri.data.ProduceKind
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,7 +26,7 @@ class CountersScreenTest {
 
     private val increased = mutableListOf<CounterType>()
     private val decreased = mutableListOf<CounterType>()
-    private val eatenChanges = mutableListOf<Pair<Vegetable, Boolean>>()
+    private val eatenChanges = mutableListOf<Pair<Produce, Boolean>>()
 
     private fun showScreen(category: CounterCategory) = composeRule.setContent {
         CountersScreen(
@@ -35,7 +36,7 @@ class CountersScreenTest {
             ),
             onIncrease = increased::add,
             onDecrease = decreased::add,
-            onEatenChange = { vegetable, eaten -> eatenChanges += vegetable to eaten },
+            onEatenChange = { produce, eaten -> eatenChanges += produce to eaten },
         )
     }
 
@@ -67,17 +68,28 @@ class CountersScreenTest {
         composeRule.onNodeWithText("Gemüsesorten").performClick()
         composeRule.onNodeWithText("Aubergine").performScrollTo().performClick()
 
-        assertEquals(listOf(Vegetable.AUBERGINE to true), eatenChanges)
+        assertEquals(listOf(Produce.AUBERGINE to true), eatenChanges)
     }
 
     @Test
     fun weeklyGoalIsReachedWithTenVegetables() {
-        var eaten by mutableStateOf(Vegetable.entries.take(9).toSet())
-        composeRule.setContent { VegetableCard(eaten, onEatenChange = { _, _ -> }) }
+        var eaten by mutableStateOf(Produce.entries.take(9).toSet() + Produce.APPLE)
+        composeRule.setContent { ProduceCard(ProduceKind.VEGETABLE, eaten, onEatenChange = { _, _ -> }) }
         composeRule.onNodeWithText("Diese Woche: 9/10").assertIsDisplayed()
 
-        eaten = Vegetable.entries.take(10).toSet()
+        eaten = Produce.entries.take(10).toSet()
 
         composeRule.onNodeWithText("Diese Woche: 10/10 – Ziel erreicht!").assertIsDisplayed()
+    }
+
+    @Test
+    fun fruitsHaveTheirOwnList() {
+        showScreen(CounterCategory.FOOD)
+
+        composeRule.onNodeWithText("Obstsorten").performScrollTo().performClick()
+        composeRule.onNodeWithText("Aubergine").assertDoesNotExist()
+        composeRule.onNodeWithText("Ananas").performScrollTo().performClick()
+
+        assertEquals(listOf(Produce.PINEAPPLE to true), eatenChanges)
     }
 }
