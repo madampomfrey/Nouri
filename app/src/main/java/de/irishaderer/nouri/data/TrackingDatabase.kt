@@ -1,0 +1,73 @@
+package de.irishaderer.nouri.data
+
+import android.content.Context
+import androidx.room3.Dao
+import androidx.room3.Database
+import androidx.room3.Entity
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.room3.Transaction
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import kotlinx.coroutines.flow.Flow
+
+/** [day] ist ein Epoch-Day, [type] der [CounterType.storageKey]. */
+@Entity(tableName = "daily_count", primaryKeys = ["day", "type"])
+data class DailyCount(val day: Long, val type: String, val count: Int)
+
+/** [week] ist der Montag der Woche als Epoch-Day, [name] der Name von [Produce]. */
+@Entity(tableName = "eaten_produce", primaryKeys = ["week", "name"])
+data class EatenProduce(val week: Long, val name: String)
+
+@Dao
+interface TrackingDao {
+    @Query("SELECT * FROM daily_count WHERE day BETWEEN :from AND :to")
+    fun counts(from: Long, to: Long): Flow<List<DailyCount>>
+
+    @Query("SELECT name FROM eaten_produce WHERE week = :week")
+    fun eatenNames(week: Long): Flow<List<String>>
+
+    /** Ältester Tag mit einem Eintrag, sonst null. */
+    @Query(
+        """
+        SELECT MIN(entry_day) FROM (
+            SELECT MIN(day) AS entry_day FROM daily_count WHERE count > 0
+            UNION ALL
+            SELECT MIN(week) AS entry_day FROM eaten_produce
+        )
+        """,
+    )
+    fun firstDay(): Flow<Long?>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCounts(counts: List<DailyCount>)
+
+    @Query("UPDATE daily_count SET count = MAX(0, count + :by) WHERE day = :day AND type = :type")
+    suspend fun addToCount(day: Long, type: String, by: Int)
+
+    @Transaction
+    suspend fun changeCount(day: Long, type: String, by: Int) {
+        insertCounts(listOf(DailyCount(day, type, 0)))
+        addToCount(day, type, by)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertEaten(produce: List<EatenProduce>)
+
+    @Query("DELETE FROM eaten_produce WHERE week = :week AND name = :name")
+    suspend fun deleteEaten(week: Long, name: String)
+}
+
+@Database(entities = [DailyCount::class, EatenProduce::class], version = 1)
+abstract class TrackingDatabase : RoomDatabase() {
+    abstract fun trackingDao(): TrackingDao
+
+    companion object {
+        fun create(context: Context): TrackingDatabase =
+            Room.databaseBuilder<TrackingDatabase>(context, "tracking.db")
+                .setDriver(AndroidSQLiteDriver())
+                .build()
+    }
+}

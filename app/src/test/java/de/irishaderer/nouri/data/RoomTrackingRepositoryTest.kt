@@ -1,7 +1,6 @@
 package de.irishaderer.nouri.data
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import java.io.File
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.time.Duration.Companion.hours
@@ -13,22 +12,15 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DataStoreTrackingRepositoryTest {
-    @get:Rule
-    val folder = TemporaryFolder()
-
+class RoomTrackingRepositoryTest {
     private val allZero = CounterType.entries.associateWith { 0 }
 
     /** Die Uhr startet an einem Donnerstag um 22 Uhr und folgt der virtuellen Zeit des Tests. */
-    private fun TestScope.createRepository() = DataStoreTrackingRepository(
-        dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
-            File(folder.root, "counters.preferences_pb")
-        },
+    private fun TestScope.createRepository() = RoomTrackingRepository(
+        dao = FakeTrackingDao(),
         now = { LocalDateTime.of(2026, 12, 24, 22, 0).plus(currentTime, ChronoUnit.MILLIS) },
     )
 
@@ -129,5 +121,49 @@ class DataStoreTrackingRepositoryTest {
 
         repository.setEaten(Produce.LEEK, true)
         assertEquals(setOf(Produce.LEEK), repository.data.first().eatenProduce)
+    }
+
+    @Test
+    fun pastDaysStayInTheStatistics() = runTest {
+        val repository = createRepository()
+        val monday = LocalDate.of(2026, 12, 21)
+        assertEquals(null, repository.firstWeek.first())
+
+        // Donnerstag, Freitag und der folgende Montag
+        repeat(2) { repository.increase(CounterType.FRUIT) }
+        repository.setEaten(Produce.CARROT, true)
+        repository.setEaten(Produce.APPLE, true)
+        delay(3.hours)
+        repository.increase(CounterType.FRUIT)
+        delay(72.hours)
+        repository.increase(CounterType.FRUIT)
+
+        val lastWeek = repository.week(monday).first()
+        assertEquals(listOf(0, 0, 0, 2, 1, 0, 0), lastWeek.counts[CounterType.FRUIT])
+        assertEquals(mapOf(ProduceKind.VEGETABLE to 1, ProduceKind.FRUIT to 1), lastWeek.varieties)
+        val thisWeek = repository.week(monday.plusWeeks(1)).first()
+        assertEquals(listOf(1, 0, 0, 0, 0, 0, 0), thisWeek.counts[CounterType.FRUIT])
+        assertEquals(mapOf(ProduceKind.VEGETABLE to 0, ProduceKind.FRUIT to 0), thisWeek.varieties)
+        assertEquals(monday, repository.firstWeek.first())
+    }
+
+    @Test
+    fun legacyDataIsImportedOnceBeforeTheFirstChange() = runTest {
+        val dao = FakeTrackingDao()
+        val today = LocalDate.of(2026, 12, 24)
+        var imports = 0
+        val repository = RoomTrackingRepository(
+            dao = dao,
+            importLegacy = {
+                imports++
+                dao.insertCounts(listOf(DailyCount(today.toEpochDay(), CounterType.MEAT.storageKey, 4)))
+            },
+            now = { today.atTime(12, 0) },
+        )
+
+        repository.increase(CounterType.MEAT)
+
+        assertEquals(5, repository.data.first().counts[CounterType.MEAT])
+        assertEquals(1, imports)
     }
 }

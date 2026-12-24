@@ -20,10 +20,12 @@ import androidx.compose.ui.res.stringResource
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.ui.counters.CountersRoute
+import de.irishaderer.nouri.ui.statistics.StatisticsRoute
 
 private enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
     FOOD(R.string.tab_food, R.drawable.ic_ramen_dining),
     MOVEMENT(R.string.tab_movement, R.drawable.ic_directions_run),
+    STATISTICS(R.string.tab_statistics, R.drawable.ic_bar_chart),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +53,7 @@ fun NouriApp() {
             when (current) {
                 Destination.FOOD -> CountersRoute(CounterCategory.FOOD, modifier)
                 Destination.MOVEMENT -> CountersRoute(CounterCategory.MOVEMENT, modifier)
+                Destination.STATISTICS -> StatisticsRoute(modifier)
             }
         }
     }

@@ -4,6 +4,7 @@
 
     <string name="tab_food">Nahrung</string>
     <string name="tab_movement">Bewegung</string>
+    <string name="tab_statistics">Statistik</string>
 
     <string name="counter_vegetables">Gemüse</string>
     <string name="counter_fruit">Obst</string>
@@ -11,6 +12,14 @@
     <string name="counter_exercise">Sport</string>
     <string name="counter_increase">%1$s erhöhen</string>
     <string name="counter_decrease">%1$s verringern</string>
+
+    <string name="week_current">Diese Woche</string>
+    <string name="week_range">%1$s – %2$s</string>
+    <string name="week_previous">Vorherige Woche</string>
+    <string name="week_next">Nächste Woche</string>
+    <string name="statistics_total">Gesamt: %1$d</string>
+    <string name="statistics_varieties">Verschiedene Sorten</string>
+    <string name="statistics_goal">%1$d/%2$d</string>
 
     <string name="vegetables_title">Gemüsesorten</string>
     <string name="fruits_title">Obstsorten</string>

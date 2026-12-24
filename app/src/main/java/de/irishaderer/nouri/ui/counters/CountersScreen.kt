@@ -1,6 +1,5 @@
 package de.irishaderer.nouri.ui.counters
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,6 +33,7 @@ import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
+import de.irishaderer.nouri.ui.label
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
 @Composable
@@ -125,15 +125,6 @@ private fun CounterCard(
         }
     }
 }
-
-@get:StringRes
-private val CounterType.label: Int
-    get() = when (this) {
-        CounterType.VEGETABLES -> R.string.counter_vegetables
-        CounterType.FRUIT -> R.string.counter_fruit
-        CounterType.MEAT -> R.string.counter_meat
-        CounterType.EXERCISE -> R.string.counter_exercise
-    }
 
 @PreviewLightDark
 @Composable

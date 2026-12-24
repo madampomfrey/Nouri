@@ -1,0 +1,47 @@
+package de.irishaderer.nouri.ui.statistics
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.ProduceKind
+import de.irishaderer.nouri.data.WeekStatistics
+import java.time.LocalDate
+import org.junit.Rule
+import org.junit.Test
+
+class StatisticsScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun showsTheDaysOfTheCurrentWeek() {
+        val monday = LocalDate.of(2026, 12, 21)
+        val vegetables = listOf(3, 0, 1, 2, 0, 0, 0)
+        composeRule.setContent {
+            StatisticsScreen(
+                uiState = StatisticsUiState.Ready(
+                    week = WeekStatistics(
+                        start = monday,
+                        counts = CounterType.entries.associateWith { if (it == CounterType.VEGETABLES) vegetables else List(7) { 0 } },
+                        varieties = ProduceKind.entries.associateWith { 4 },
+                    ),
+                    today = monday.plusDays(3),
+                    hasPrevious = true,
+                ),
+                onPreviousWeek = {},
+                onNextWeek = {},
+            )
+        }
+
+        composeRule.onNodeWithText("Diese Woche").assertIsDisplayed()
+        composeRule.onNodeWithText("Gesamt: 6").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Montag: 3").assertExists()
+        composeRule.onNodeWithContentDescription("Freitag: 0").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Vorherige Woche").assertIsEnabled()
+        composeRule.onNodeWithContentDescription("Nächste Woche").assertIsNotEnabled()
+    }
+}

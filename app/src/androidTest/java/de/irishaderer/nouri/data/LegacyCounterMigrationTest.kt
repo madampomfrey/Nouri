@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -34,10 +35,11 @@ class LegacyCounterMigrationTest {
             .putInt("Sport", 2).commit()
 
         val dataStore = PreferenceDataStoreFactory.create(
-            migrations = counterMigrations(context),
+            migrations = legacyMigrations(context),
             scope = backgroundScope,
         ) { file }
 
+        val stored = dataStore.data.first()
         assertEquals(
             mapOf(
                 CounterType.VEGETABLES to 5,
@@ -45,7 +47,7 @@ class LegacyCounterMigrationTest {
                 CounterType.MEAT to 1,
                 CounterType.EXERCISE to 2,
             ),
-            DataStoreTrackingRepository(dataStore).data.first().counts,
+            CounterType.entries.associateWith { stored[intPreferencesKey(it.storageKey)] },
         )
     }
 }

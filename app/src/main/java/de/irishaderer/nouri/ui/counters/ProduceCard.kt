@@ -35,10 +35,9 @@ import androidx.compose.ui.unit.dp
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
+import de.irishaderer.nouri.ui.WEEKLY_GOAL
 import de.irishaderer.nouri.ui.theme.NouriTheme
-
-/** So viele verschiedene Sorten sollen es pro Woche sein. */
-private const val WEEKLY_GOAL = 10
+import de.irishaderer.nouri.ui.title
 
 /** Aufklappbare Liste, in der die in dieser Woche gegessenen Sorten einer Art abgehakt werden. */
 @Composable
@@ -122,13 +121,6 @@ private fun ProduceRow(name: String, checked: Boolean, onCheckedChange: (Boolean
         Text(name, style = MaterialTheme.typography.bodyLarge)
     }
 }
-
-@get:StringRes
-private val ProduceKind.title: Int
-    get() = when (this) {
-        ProduceKind.VEGETABLE -> R.string.vegetables_title
-        ProduceKind.FRUIT -> R.string.fruits_title
-    }
 
 @get:StringRes
 private val Produce.label: Int

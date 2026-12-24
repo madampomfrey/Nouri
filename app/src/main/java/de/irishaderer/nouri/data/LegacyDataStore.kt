@@ -5,16 +5,22 @@ import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.time.DayOfWeek
 import java.time.LocalDate
+import kotlinx.coroutines.flow.first
 
-val Context.counterDataStore: DataStore<Preferences> by preferencesDataStore(
+/** Speicher bis Version 2.9. Wird nur noch gelesen, um die Einträge zu übernehmen. */
+val Context.legacyDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "counters",
-    produceMigrations = ::counterMigrations,
+    produceMigrations = ::legacyMigrations,
 )
 
-internal fun counterMigrations(context: Context): List<DataMigration<Preferences>> = listOf(
+internal fun legacyMigrations(context: Context): List<DataMigration<Preferences>> = listOf(
     // Version 1 speicherte in zwei SharedPreferences-Dateien.
     SharedPreferencesMigration(
         context = context,
@@ -70,3 +76,30 @@ internal class AssignProduceToWeek(
 
     override suspend fun cleanUp() = Unit
 }
+
+/** Überträgt die alten Einträge in die Datenbank und leert danach den alten Speicher. */
+internal suspend fun DataStore<Preferences>.moveTo(dao: TrackingDao) {
+    val old = data.first()
+    val day = old[COUNT_DAY_KEY]
+    val counts = CounterType.entries.mapNotNull { type ->
+        val count = old[intPreferencesKey(type.storageKey)] ?: 0
+        if (day != null && count > 0) DailyCount(day, type.storageKey, count) else null
+    }
+    val week = old[PRODUCE_WEEK_KEY]
+    val produce = old[EATEN_PRODUCE_KEY].orEmpty().mapNotNull { name -> week?.let { EatenProduce(it, name) } }
+    if (counts.isEmpty() && produce.isEmpty()) return
+
+    // Bricht die App dazwischen ab, wird beim nächsten Start gefahrlos erneut übertragen.
+    dao.insertCounts(counts)
+    dao.insertEaten(produce)
+    edit { it.clear() }
+}
+
+/** Tag der gespeicherten Zähler als [LocalDate.toEpochDay]. */
+internal val COUNT_DAY_KEY = longPreferencesKey("countDay")
+
+/** Erster Tag der Woche, zu der die Obst- und Gemüsesorten gehören, als [LocalDate.toEpochDay]. */
+internal val PRODUCE_WEEK_KEY = longPreferencesKey("vegetableWeek")
+
+/** Enthält auch Obst. Der Name stammt aus der Zeit, als es nur Gemüsesorten gab. */
+internal val EATEN_PRODUCE_KEY = stringSetPreferencesKey("eatenVegetables")

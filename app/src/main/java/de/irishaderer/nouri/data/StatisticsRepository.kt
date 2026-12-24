@@ -1,0 +1,26 @@
+package de.irishaderer.nouri.data
+
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Einträge einer Woche.
+ *
+ * @property start Montag der Woche.
+ * @property counts Je Zähler sieben Stände von Montag bis Sonntag.
+ * @property varieties Anzahl verschiedener Sorten je Art.
+ */
+data class WeekStatistics(
+    val start: LocalDate,
+    val counts: Map<CounterType, List<Int>>,
+    val varieties: Map<ProduceKind, Int>,
+)
+
+interface StatisticsRepository {
+    val today: Flow<LocalDate>
+
+    /** Montag der ersten Woche mit Einträgen, sonst null. */
+    val firstWeek: Flow<LocalDate?>
+
+    fun week(start: LocalDate): Flow<WeekStatistics>
+}
