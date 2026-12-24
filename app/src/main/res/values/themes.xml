@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nur für das Startfenster, die Farben der App stehen in ui/theme. -->
+    <style name="Theme.Nouri" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

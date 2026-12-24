@@ -1,3 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Nouri</string>
+
+    <string name="tab_counters">Zähler</string>
+    <string name="tab_veggies">Gemüse-Check</string>
+
+    <string name="counter_vegetables">Gemüse</string>
+    <string name="counter_fruit">Obst</string>
+    <string name="counter_meat">Fleisch</string>
+    <string name="counter_exercise">Sport</string>
+    <string name="counter_increase">%1$s erhöhen</string>
+    <string name="counter_decrease">%1$s verringern</string>
+
+    <string name="veggies_placeholder">Hier entsteht der Gemüse-Check.</string>
 </resources>
