@@ -21,6 +21,7 @@
     <string name="vegetable_beans">Bohnen</string>
     <string name="vegetable_broccoli">Brokkoli</string>
     <string name="vegetable_peas">Erbsen</string>
+    <string name="vegetable_green_beans">Grüne Bohnen</string>
     <string name="vegetable_cucumber">Gurke</string>
     <string name="vegetable_carrot">Karotte</string>
     <string name="vegetable_kohlrabi">Kohlrabi</string>
@@ -28,9 +29,10 @@
     <string name="vegetable_leek">Lauch</string>
     <string name="vegetable_bell_pepper">Paprika</string>
     <string name="vegetable_mushrooms">Pilze</string>
-    <string name="vegetable_beetroot">Rote Bete</string>
+    <string name="vegetable_red_cabbage">Rotkohl</string>
     <string name="vegetable_lettuce">Salat</string>
     <string name="vegetable_spinach">Spinat</string>
+    <string name="vegetable_pointed_cabbage">Spitzkohl</string>
     <string name="vegetable_tomato">Tomate</string>
     <string name="vegetable_zucchini">Zucchini</string>
     <string name="vegetable_onion">Zwiebel</string>

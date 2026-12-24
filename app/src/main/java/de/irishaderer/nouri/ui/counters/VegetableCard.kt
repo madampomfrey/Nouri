@@ -114,6 +114,7 @@ private val Vegetable.label: Int
         Vegetable.BEANS -> R.string.vegetable_beans
         Vegetable.BROCCOLI -> R.string.vegetable_broccoli
         Vegetable.PEAS -> R.string.vegetable_peas
+        Vegetable.GREEN_BEANS -> R.string.vegetable_green_beans
         Vegetable.CUCUMBER -> R.string.vegetable_cucumber
         Vegetable.CARROT -> R.string.vegetable_carrot
         Vegetable.KOHLRABI -> R.string.vegetable_kohlrabi
@@ -121,9 +122,10 @@ private val Vegetable.label: Int
         Vegetable.LEEK -> R.string.vegetable_leek
         Vegetable.BELL_PEPPER -> R.string.vegetable_bell_pepper
         Vegetable.MUSHROOMS -> R.string.vegetable_mushrooms
-        Vegetable.BEETROOT -> R.string.vegetable_beetroot
+        Vegetable.RED_CABBAGE -> R.string.vegetable_red_cabbage
         Vegetable.LETTUCE -> R.string.vegetable_lettuce
         Vegetable.SPINACH -> R.string.vegetable_spinach
+        Vegetable.POINTED_CABBAGE -> R.string.vegetable_pointed_cabbage
         Vegetable.TOMATO -> R.string.vegetable_tomato
         Vegetable.ZUCCHINI -> R.string.vegetable_zucchini
         Vegetable.ONION -> R.string.vegetable_onion
