@@ -34,7 +34,7 @@ class LegacyCounterMigrationTest {
             .putInt("Sport", 2).commit()
 
         val dataStore = PreferenceDataStoreFactory.create(
-            migrations = legacyCounterMigrations(context),
+            migrations = counterMigrations(context),
             scope = backgroundScope,
         ) { file }
 

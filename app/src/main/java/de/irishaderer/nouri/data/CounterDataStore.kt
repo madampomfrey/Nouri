@@ -1,18 +1,20 @@
 package de.irishaderer.nouri.data
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
+import java.time.LocalDate
 
 val Context.counterDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "counters",
-    produceMigrations = ::legacyCounterMigrations,
+    produceMigrations = ::counterMigrations,
 )
 
-/** Übernimmt die Stände aus Version 1, die in zwei SharedPreferences-Dateien lagen. */
-internal fun legacyCounterMigrations(context: Context) = listOf(
+internal fun counterMigrations(context: Context): List<DataMigration<Preferences>> = listOf(
+    // Version 1 speicherte in zwei SharedPreferences-Dateien.
     SharedPreferencesMigration(
         context = context,
         sharedPreferencesName = "sharedPrefNahrung",
@@ -27,4 +29,17 @@ internal fun legacyCounterMigrations(context: Context) = listOf(
         sharedPreferencesName = "sharedPrefBewegung",
         keysToMigrate = setOf(CounterType.EXERCISE.storageKey),
     ),
+    AssignCountsToToday,
 )
+
+/** Bis Version 2.0 hatten die Stände keinen Tag. Sie gelten noch am Tag des Updates. */
+private object AssignCountsToToday : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences) = COUNT_DAY_KEY !in currentData
+
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().apply {
+            this[COUNT_DAY_KEY] = LocalDate.now().toEpochDay()
+        }
+
+    override suspend fun cleanUp() = Unit
+}

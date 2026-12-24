@@ -3,7 +3,7 @@ package de.irishaderer.nouri.data
 import kotlinx.coroutines.flow.Flow
 
 interface CounterRepository {
-    /** Aktuelle Stände, enthält immer alle [CounterType]. */
+    /** Stände des heutigen Tages, enthält immer alle [CounterType]. */
     val counts: Flow<Map<CounterType, Int>>
 
     suspend fun increase(type: CounterType)

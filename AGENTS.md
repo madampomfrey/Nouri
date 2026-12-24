@@ -47,7 +47,7 @@ Code in `app/src/main/java/de/irishaderer/nouri/`:
 
 ## Gespeicherte Daten
 
-Die Zähler liegen im Preferences DataStore `counters`. `CounterType.storageKey` nicht ändern, sonst verlieren Nutzer ihre Stände. `legacyCounterMigrations` übernimmt die Werte aus Version 1 und muss bleiben. Zähler dürfen nicht unter 0 fallen.
+Die Zähler liegen im Preferences DataStore `counters`, zusammen mit dem Tag, zu dem sie gehören (`countDay`). An jedem anderen Tag gelten sie als 0, ein Hintergrunddienst ist dafür nicht nötig. `CounterType.storageKey` nicht ändern, sonst verlieren Nutzer ihre Stände. `counterMigrations` übernimmt die Werte älterer Versionen und muss bleiben. Zähler dürfen nicht unter 0 fallen.
 
 ## Git
 

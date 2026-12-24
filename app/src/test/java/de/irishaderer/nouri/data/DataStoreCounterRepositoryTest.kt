@@ -2,27 +2,39 @@ package de.irishaderer.nouri.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import java.io.File
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
+import kotlin.time.Duration.Companion.hours
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DataStoreCounterRepositoryTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    private val allZero = CounterType.entries.associateWith { 0 }
+
+    /** Die Uhr startet um 22 Uhr und folgt der virtuellen Zeit des Tests. */
     private fun TestScope.createRepository() = DataStoreCounterRepository(
-        PreferenceDataStoreFactory.create(scope = backgroundScope) {
+        dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
             File(folder.root, "counters.preferences_pb")
         },
+        now = { LocalDateTime.of(2026, 12, 24, 22, 0).plus(currentTime, ChronoUnit.MILLIS) },
     )
 
     @Test
     fun allCountersStartAtZero() = runTest {
-        assertEquals(CounterType.entries.associateWith { 0 }, createRepository().counts.first())
+        assertEquals(allZero, createRepository().counts.first())
     }
 
     @Test
@@ -32,8 +44,7 @@ class DataStoreCounterRepositoryTest {
         repeat(3) { repository.increase(CounterType.FRUIT) }
         repository.decrease(CounterType.FRUIT)
 
-        val expected = CounterType.entries.associateWith { 0 } + (CounterType.FRUIT to 2)
-        assertEquals(expected, repository.counts.first())
+        assertEquals(allZero + (CounterType.FRUIT to 2), repository.counts.first())
     }
 
     @Test
@@ -44,5 +55,39 @@ class DataStoreCounterRepositoryTest {
         repository.increase(CounterType.MEAT)
 
         assertEquals(1, repository.counts.first()[CounterType.MEAT])
+    }
+
+    @Test
+    fun countsAreKeptUntilMidnight() = runTest {
+        val repository = createRepository()
+        repository.increase(CounterType.FRUIT)
+
+        delay(1.hours)
+
+        assertEquals(allZero + (CounterType.FRUIT to 1), repository.counts.first())
+    }
+
+    @Test
+    fun countsResetAtMidnightWhileObserved() = runTest {
+        val repository = createRepository()
+        repository.increase(CounterType.FRUIT)
+        val seen = mutableListOf<Int?>()
+        backgroundScope.launch { repository.counts.collect { seen += it[CounterType.FRUIT] } }
+
+        delay(3.hours)
+
+        assertEquals(listOf<Int?>(1, 0), seen)
+    }
+
+    @Test
+    fun firstChangeOfANewDayDropsAllOldCounts() = runTest {
+        val repository = createRepository()
+        repeat(3) { repository.increase(CounterType.FRUIT) }
+        repository.increase(CounterType.MEAT)
+
+        delay(3.hours)
+        repository.increase(CounterType.FRUIT)
+
+        assertEquals(allZero + (CounterType.FRUIT to 1), repository.counts.first())
     }
 }
