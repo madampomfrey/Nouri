@@ -33,7 +33,7 @@ Code in `app/src/main/java/de/irishaderer/nouri/`:
 - `NouriApplication`: erzeugt das Repository (manuelle Dependency Injection, kein Hilt).
 - `data/`: `CounterType`, `CounterRepository` und die DataStore-Umsetzung samt Migration.
 - `ui/NouriApp.kt`: Grundgerüst und Navigation. Ein neuer Tab ist ein Eintrag in `Destination` und ein Zweig im `when`.
-- `ui/counters/`: Zähler. `CountersRoute` verbindet das ViewModel, `CountersScreen` ist zustandslos und damit testbar.
+- `ui/counters/`: Zähler, je Tab nach `CounterCategory` gefiltert (Nahrung unter „Zähler“, Sport unter „Bewegung“). `CountersRoute` verbindet das ViewModel, `CountersScreen` ist zustandslos und damit testbar.
 - `ui/veggies/`: Platzhalter für den Gemüse-Check.
 - `ui/theme/`: Farben für hell und dunkel.
 

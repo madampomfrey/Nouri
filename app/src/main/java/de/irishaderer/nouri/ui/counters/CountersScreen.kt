@@ -29,16 +29,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.irishaderer.nouri.R
+import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
 @Composable
 fun CountersRoute(
+    category: CounterCategory,
     modifier: Modifier = Modifier,
     viewModel: CountersViewModel = viewModel(factory = CountersViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CountersScreen(
+        category = category,
         uiState = uiState,
         onIncrease = viewModel::increase,
         onDecrease = viewModel::decrease,
@@ -48,6 +51,7 @@ fun CountersRoute(
 
 @Composable
 fun CountersScreen(
+    category: CounterCategory,
     uiState: CountersUiState,
     onIncrease: (CounterType) -> Unit,
     onDecrease: (CounterType) -> Unit,
@@ -63,7 +67,7 @@ fun CountersScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(CounterType.entries, key = { it.name }) { type ->
+                items(CounterType.entries.filter { it.category == category }, key = { it.name }) { type ->
                     CounterCard(
                         name = stringResource(type.label),
                         count = uiState.counts.getValue(type),
@@ -126,6 +130,7 @@ private val CounterType.label: Int
 private fun CountersScreenPreview() {
     NouriTheme {
         CountersScreen(
+            category = CounterCategory.FOOD,
             uiState = CountersUiState.Ready(CounterType.entries.associateWith { it.ordinal }),
             onIncrease = {},
             onDecrease = {},
