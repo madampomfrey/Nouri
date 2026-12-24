@@ -46,7 +46,7 @@ Code in `app/src/main/java/de/irishaderer/nouri/`:
 
 ## Gespeicherte Daten
 
-Alles liegt im Preferences DataStore `counters`. Die Zähler gelten nur für ihren Tag (`countDay`), die abgehakten Gemüsesorten nur für ihre Woche (`vegetableWeek`, Beginn Sonntag 0 Uhr). Außerhalb davon gelten sie als leer, ein Hintergrunddienst ist nicht nötig. `CounterType.storageKey` und die Namen in `Vegetable` nicht ändern, sonst verlieren Nutzer ihre Stände. `counterMigrations` übernimmt die Werte älterer Versionen und muss bleiben. Zähler dürfen nicht unter 0 fallen.
+Alles liegt im Preferences DataStore `counters`. Die Zähler gelten nur für ihren Tag (`countDay`), die abgehakten Gemüsesorten nur für ihre Woche (`vegetableWeek`, Beginn Montag 0 Uhr). Außerhalb davon gelten sie als leer, ein Hintergrunddienst ist nicht nötig. `CounterType.storageKey` und die Namen in `Vegetable` nicht ändern, sonst verlieren Nutzer ihre Stände. `counterMigrations` übernimmt die Werte älterer Versionen und muss bleiben. Zähler dürfen nicht unter 0 fallen.
 
 ## Git
 

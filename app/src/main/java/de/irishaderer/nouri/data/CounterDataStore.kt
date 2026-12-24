@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 val Context.counterDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -30,7 +31,7 @@ internal fun counterMigrations(context: Context): List<DataMigration<Preferences
         keysToMigrate = setOf(CounterType.EXERCISE.storageKey),
     ),
     AssignCountsToToday,
-    AssignVegetablesToWeek,
+    AssignVegetablesToWeek(),
 )
 
 /** Bis Version 2.0 hatten die Stände keinen Tag. Sie gelten noch am Tag des Updates. */
@@ -45,13 +46,25 @@ private object AssignCountsToToday : DataMigration<Preferences> {
     override suspend fun cleanUp() = Unit
 }
 
-/** In Version 2.5 und 2.6 galten die Gemüsesorten nur für den Tag der Zähler. */
-private object AssignVegetablesToWeek : DataMigration<Preferences> {
-    override suspend fun shouldMigrate(currentData: Preferences) = VEGETABLE_WEEK_KEY !in currentData
+/**
+ * Ordnet Gemüsesorten älterer Versionen der Woche ab Montag zu. In 2.5 und 2.6 galten sie nur
+ * für den Tag der Zähler, in 2.7 begann die Woche am Sonntag.
+ */
+internal class AssignVegetablesToWeek(
+    private val today: LocalDate = LocalDate.now(),
+) : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean {
+        val week = currentData[VEGETABLE_WEEK_KEY]?.let(LocalDate::ofEpochDay)
+        return week == null || week.dayOfWeek != DayOfWeek.MONDAY
+    }
 
     override suspend fun migrate(currentData: Preferences): Preferences =
         currentData.toMutablePreferences().apply {
-            val day = this[COUNT_DAY_KEY]?.let(LocalDate::ofEpochDay) ?: LocalDate.now()
+            val sunday = this[VEGETABLE_WEEK_KEY]?.let(LocalDate::ofEpochDay)
+            val day = when {
+                sunday != null -> minOf(sunday.plusDays(1), today)
+                else -> this[COUNT_DAY_KEY]?.let(LocalDate::ofEpochDay) ?: today
+            }
             this[VEGETABLE_WEEK_KEY] = day.startOfWeek().toEpochDay()
         }
 

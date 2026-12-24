@@ -103,13 +103,13 @@ class DataStoreTrackingRepositoryTest {
     }
 
     @Test
-    fun vegetablesAreKeptUntilSaturdayNightWhileCountsReset() = runTest {
+    fun vegetablesAreKeptUntilSundayNightWhileCountsReset() = runTest {
         val repository = createRepository()
         repository.setEaten(Vegetable.CARROT, true)
         repository.increase(CounterType.FRUIT)
 
-        // Donnerstag 22 Uhr bis Samstag 23 Uhr
-        delay(49.hours)
+        // Donnerstag 22 Uhr bis Sonntag 23 Uhr
+        delay(73.hours)
         repository.increase(CounterType.MEAT)
 
         assertEquals(
@@ -119,12 +119,12 @@ class DataStoreTrackingRepositoryTest {
     }
 
     @Test
-    fun vegetablesResetWhenSundayStarts() = runTest {
+    fun vegetablesResetWhenMondayStarts() = runTest {
         val repository = createRepository()
         repository.setEaten(Vegetable.CARROT, true)
 
-        // Sonntag 1 Uhr
-        delay(51.hours)
+        // Montag 1 Uhr
+        delay(75.hours)
         assertEquals(TrackingData(), repository.data.first())
 
         repository.setEaten(Vegetable.LEEK, true)

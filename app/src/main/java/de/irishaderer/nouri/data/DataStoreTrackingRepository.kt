@@ -85,9 +85,9 @@ private val EATEN_VEGETABLES_KEY = stringSetPreferencesKey("eatenVegetables")
 
 private val CounterType.preferencesKey get() = intPreferencesKey(storageKey)
 
-/** Am Sonntag beginnt eine neue Woche. */
+/** Am Montag beginnt eine neue Woche. */
 internal fun LocalDate.startOfWeek(): LocalDate =
-    with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+    with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
 private fun Preferences.count(type: CounterType, today: LocalDate): Int =
     if (this[COUNT_DAY_KEY] == today.toEpochDay()) this[type.preferencesKey] ?: 0 else 0

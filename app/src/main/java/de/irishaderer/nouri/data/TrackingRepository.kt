@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
  * Aktuell gültige Einträge.
  *
  * @property counts Stände des heutigen Tages, enthält immer alle [CounterType].
- * @property eatenVegetables In dieser Woche gegessene Sorten. Die Woche beginnt am Sonntag.
+ * @property eatenVegetables In dieser Woche gegessene Sorten. Die Woche beginnt am Montag.
  */
 data class TrackingData(
     val counts: Map<CounterType, Int> = CounterType.entries.associateWith { 0 },
