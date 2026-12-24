@@ -13,7 +13,8 @@
     <string name="counter_decrease">%1$s verringern</string>
 
     <string name="vegetables_title">Gemüsesorten</string>
-    <string name="vegetables_eaten">Heute gegessen: %1$d/%2$d</string>
+    <string name="vegetables_progress">Diese Woche: %1$d/%2$d</string>
+    <string name="vegetables_goal_reached">Diese Woche: %1$d/%2$d – Ziel erreicht!</string>
     <string name="list_expanded">Aufgeklappt</string>
     <string name="list_collapsed">Zugeklappt</string>
     <string name="vegetable_aubergine">Aubergine</string>

@@ -31,7 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
-import de.irishaderer.nouri.data.DailyLog
+import de.irishaderer.nouri.data.TrackingData
 import de.irishaderer.nouri.data.Vegetable
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
@@ -74,14 +74,14 @@ fun CountersScreen(
                 items(CounterType.entries.filter { it.category == category }, key = { it.name }) { type ->
                     CounterCard(
                         name = stringResource(type.label),
-                        count = uiState.log.counts.getValue(type),
+                        count = uiState.data.counts.getValue(type),
                         onIncrease = { onIncrease(type) },
                         onDecrease = { onDecrease(type) },
                     )
                 }
                 if (category == CounterCategory.FOOD) {
                     item(key = "vegetables") {
-                        VegetableCard(uiState.log.eatenVegetables, onEatenChange)
+                        VegetableCard(uiState.data.eatenVegetables, onEatenChange)
                     }
                 }
             }
@@ -140,7 +140,7 @@ private fun CountersScreenPreview() {
     NouriTheme {
         CountersScreen(
             category = CounterCategory.FOOD,
-            uiState = CountersUiState.Ready(DailyLog(CounterType.entries.associateWith { it.ordinal })),
+            uiState = CountersUiState.Ready(TrackingData(CounterType.entries.associateWith { it.ordinal })),
             onIncrease = {},
             onDecrease = {},
             onEatenChange = { _, _ -> },

@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import de.irishaderer.nouri.NouriApplication
-import de.irishaderer.nouri.data.DailyLog
-import de.irishaderer.nouri.data.DailyLogRepository
+import de.irishaderer.nouri.data.TrackingData
+import de.irishaderer.nouri.data.TrackingRepository
 import de.irishaderer.nouri.data.CounterType
 import de.irishaderer.nouri.data.Vegetable
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,12 +18,12 @@ import kotlinx.coroutines.launch
 
 sealed interface CountersUiState {
     data object Loading : CountersUiState
-    data class Ready(val log: DailyLog) : CountersUiState
+    data class Ready(val data: TrackingData) : CountersUiState
 }
 
-class CountersViewModel(private val repository: DailyLogRepository) : ViewModel() {
+class CountersViewModel(private val repository: TrackingRepository) : ViewModel() {
 
-    val uiState: StateFlow<CountersUiState> = repository.today
+    val uiState: StateFlow<CountersUiState> = repository.data
         .map { CountersUiState.Ready(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CountersUiState.Loading)
 
@@ -43,7 +43,7 @@ class CountersViewModel(private val repository: DailyLogRepository) : ViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val application = checkNotNull(this[APPLICATION_KEY]) as NouriApplication
-                CountersViewModel(application.dailyLogRepository)
+                CountersViewModel(application.trackingRepository)
             }
         }
     }

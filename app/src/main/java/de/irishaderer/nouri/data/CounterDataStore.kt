@@ -30,15 +30,29 @@ internal fun counterMigrations(context: Context): List<DataMigration<Preferences
         keysToMigrate = setOf(CounterType.EXERCISE.storageKey),
     ),
     AssignCountsToToday,
+    AssignVegetablesToWeek,
 )
 
 /** Bis Version 2.0 hatten die Stände keinen Tag. Sie gelten noch am Tag des Updates. */
 private object AssignCountsToToday : DataMigration<Preferences> {
-    override suspend fun shouldMigrate(currentData: Preferences) = LOG_DAY_KEY !in currentData
+    override suspend fun shouldMigrate(currentData: Preferences) = COUNT_DAY_KEY !in currentData
 
     override suspend fun migrate(currentData: Preferences): Preferences =
         currentData.toMutablePreferences().apply {
-            this[LOG_DAY_KEY] = LocalDate.now().toEpochDay()
+            this[COUNT_DAY_KEY] = LocalDate.now().toEpochDay()
+        }
+
+    override suspend fun cleanUp() = Unit
+}
+
+/** In Version 2.5 und 2.6 galten die Gemüsesorten nur für den Tag der Zähler. */
+private object AssignVegetablesToWeek : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences) = VEGETABLE_WEEK_KEY !in currentData
+
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().apply {
+            val day = this[COUNT_DAY_KEY]?.let(LocalDate::ofEpochDay) ?: LocalDate.now()
+            this[VEGETABLE_WEEK_KEY] = day.startOfWeek().toEpochDay()
         }
 
     override suspend fun cleanUp() = Unit

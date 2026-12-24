@@ -18,14 +18,14 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DataStoreDailyLogRepositoryTest {
+class DataStoreTrackingRepositoryTest {
     @get:Rule
     val folder = TemporaryFolder()
 
     private val allZero = CounterType.entries.associateWith { 0 }
 
-    /** Die Uhr startet um 22 Uhr und folgt der virtuellen Zeit des Tests. */
-    private fun TestScope.createRepository() = DataStoreDailyLogRepository(
+    /** Die Uhr startet an einem Donnerstag um 22 Uhr und folgt der virtuellen Zeit des Tests. */
+    private fun TestScope.createRepository() = DataStoreTrackingRepository(
         dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
             File(folder.root, "counters.preferences_pb")
         },
@@ -34,7 +34,7 @@ class DataStoreDailyLogRepositoryTest {
 
     @Test
     fun allCountersStartAtZero() = runTest {
-        assertEquals(allZero, createRepository().today.first().counts)
+        assertEquals(allZero, createRepository().data.first().counts)
     }
 
     @Test
@@ -44,7 +44,7 @@ class DataStoreDailyLogRepositoryTest {
         repeat(3) { repository.increase(CounterType.FRUIT) }
         repository.decrease(CounterType.FRUIT)
 
-        assertEquals(allZero + (CounterType.FRUIT to 2), repository.today.first().counts)
+        assertEquals(allZero + (CounterType.FRUIT to 2), repository.data.first().counts)
     }
 
     @Test
@@ -54,7 +54,7 @@ class DataStoreDailyLogRepositoryTest {
         repository.decrease(CounterType.MEAT)
         repository.increase(CounterType.MEAT)
 
-        assertEquals(1, repository.today.first().counts[CounterType.MEAT])
+        assertEquals(1, repository.data.first().counts[CounterType.MEAT])
     }
 
     @Test
@@ -64,7 +64,7 @@ class DataStoreDailyLogRepositoryTest {
 
         delay(1.hours)
 
-        assertEquals(allZero + (CounterType.FRUIT to 1), repository.today.first().counts)
+        assertEquals(allZero + (CounterType.FRUIT to 1), repository.data.first().counts)
     }
 
     @Test
@@ -72,7 +72,7 @@ class DataStoreDailyLogRepositoryTest {
         val repository = createRepository()
         repository.increase(CounterType.FRUIT)
         val seen = mutableListOf<Int?>()
-        backgroundScope.launch { repository.today.collect { seen += it.counts[CounterType.FRUIT] } }
+        backgroundScope.launch { repository.data.collect { seen += it.counts[CounterType.FRUIT] } }
 
         delay(3.hours)
 
@@ -88,7 +88,7 @@ class DataStoreDailyLogRepositoryTest {
         delay(3.hours)
         repository.increase(CounterType.FRUIT)
 
-        assertEquals(allZero + (CounterType.FRUIT to 1), repository.today.first().counts)
+        assertEquals(allZero + (CounterType.FRUIT to 1), repository.data.first().counts)
     }
 
     @Test
@@ -99,18 +99,35 @@ class DataStoreDailyLogRepositoryTest {
         repository.setEaten(Vegetable.LEEK, true)
         repository.setEaten(Vegetable.CARROT, false)
 
-        assertEquals(DailyLog(eatenVegetables = setOf(Vegetable.LEEK)), repository.today.first())
+        assertEquals(TrackingData(eatenVegetables = setOf(Vegetable.LEEK)), repository.data.first())
     }
 
     @Test
-    fun vegetablesResetOnANewDay() = runTest {
+    fun vegetablesAreKeptUntilSaturdayNightWhileCountsReset() = runTest {
+        val repository = createRepository()
+        repository.setEaten(Vegetable.CARROT, true)
+        repository.increase(CounterType.FRUIT)
+
+        // Donnerstag 22 Uhr bis Samstag 23 Uhr
+        delay(49.hours)
+        repository.increase(CounterType.MEAT)
+
+        assertEquals(
+            TrackingData(allZero + (CounterType.MEAT to 1), setOf(Vegetable.CARROT)),
+            repository.data.first(),
+        )
+    }
+
+    @Test
+    fun vegetablesResetWhenSundayStarts() = runTest {
         val repository = createRepository()
         repository.setEaten(Vegetable.CARROT, true)
 
-        delay(3.hours)
-        assertEquals(DailyLog(), repository.today.first())
+        // Sonntag 1 Uhr
+        delay(51.hours)
+        assertEquals(TrackingData(), repository.data.first())
 
         repository.setEaten(Vegetable.LEEK, true)
-        assertEquals(setOf(Vegetable.LEEK), repository.today.first().eatenVegetables)
+        assertEquals(setOf(Vegetable.LEEK), repository.data.first().eatenVegetables)
     }
 }

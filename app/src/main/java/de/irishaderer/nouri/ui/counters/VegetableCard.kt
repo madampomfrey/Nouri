@@ -14,6 +14,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +36,10 @@ import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.Vegetable
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
-/** Aufklappbare Liste, in der die heute gegessenen Gemüsesorten abgehakt werden. */
+/** So viele verschiedene Sorten sollen es pro Woche sein. */
+private const val WEEKLY_GOAL = 10
+
+/** Aufklappbare Liste, in der die in dieser Woche gegessenen Gemüsesorten abgehakt werden. */
 @Composable
 internal fun VegetableCard(
     eaten: Set<Vegetable>,
@@ -77,9 +81,19 @@ private fun Header(expanded: Boolean, eatenCount: Int, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.vegetables_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = stringResource(R.string.vegetables_eaten, eatenCount, Vegetable.entries.size),
+                text = stringResource(
+                    if (eatenCount >= WEEKLY_GOAL) R.string.vegetables_goal_reached else R.string.vegetables_progress,
+                    eatenCount,
+                    WEEKLY_GOAL,
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
+            )
+            LinearProgressIndicator(
+                progress = { (eatenCount.toFloat() / WEEKLY_GOAL).coerceAtMost(1f) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, end = 16.dp),
             )
         }
         Icon(

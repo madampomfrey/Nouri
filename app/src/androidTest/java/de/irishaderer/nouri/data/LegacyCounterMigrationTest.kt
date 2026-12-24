@@ -45,7 +45,7 @@ class LegacyCounterMigrationTest {
                 CounterType.MEAT to 1,
                 CounterType.EXERCISE to 2,
             ),
-            DataStoreDailyLogRepository(dataStore).today.first().counts,
+            DataStoreTrackingRepository(dataStore).data.first().counts,
         )
     }
 }

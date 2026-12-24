@@ -1,6 +1,6 @@
 # **Nouri**
 
-Nouri ist eine Android-App, mit der Daten zu Nahrung und Bewegung getrackt werden können. Zurzeit können gegessene Portionen an Gemüse, Obst und Fleisch sowie Sport gezählt werden. Gegessene Gemüsesorten lassen sich in einer Liste abhaken. Um Mitternacht beginnt alles wieder von vorn.
+Nouri ist eine Android-App, mit der Daten zu Nahrung und Bewegung getrackt werden können. Zurzeit können gegessene Portionen an Gemüse, Obst und Fleisch sowie Sport gezählt werden. Um Mitternacht beginnen die Zähler wieder bei 0. Gegessene Gemüsesorten lassen sich in einer Liste abhaken, Ziel sind 10 verschiedene pro Woche. Die Liste wird sonntags zurückgesetzt.
 
 :warning: Sie befindet sich noch in der Entwicklung.
 
