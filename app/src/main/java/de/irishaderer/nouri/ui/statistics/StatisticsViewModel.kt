@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import de.irishaderer.nouri.NouriApplication
+import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.StatisticsRepository
 import de.irishaderer.nouri.data.WeekStatistics
 import de.irishaderer.nouri.data.startOfWeek
@@ -16,7 +17,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 sealed interface StatisticsUiState {
@@ -25,6 +25,7 @@ sealed interface StatisticsUiState {
         val week: WeekStatistics,
         val today: LocalDate,
         val hasPrevious: Boolean,
+        val weeksPerProduce: Map<Produce, Int>,
     ) : StatisticsUiState {
         val isCurrentWeek get() = week.start == today.startOfWeek()
     }
@@ -40,11 +41,12 @@ class StatisticsViewModel(repository: StatisticsRepository) : ViewModel() {
         combine(repository.today, repository.firstWeek, selectedWeek, ::Triple)
             .flatMapLatest { (today, firstWeek, selected) ->
                 val start = selected ?: today.startOfWeek()
-                repository.week(start).map { week ->
+                combine(repository.week(start), repository.weeksPerProduce) { week, weeksPerProduce ->
                     StatisticsUiState.Ready(
                         week = week,
                         today = today,
                         hasPrevious = firstWeek != null && firstWeek < start,
+                        weeksPerProduce = weeksPerProduce,
                     )
                 }
             }

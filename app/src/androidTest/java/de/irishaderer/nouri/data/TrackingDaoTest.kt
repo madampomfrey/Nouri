@@ -55,4 +55,14 @@ class TrackingDaoTest {
         dao.insertEaten(listOf(EatenProduce(14, "APPLE")))
         assertEquals(14L, dao.firstDay().first())
     }
+
+    @Test
+    fun weeksAreCountedPerProduce() = runTest {
+        dao.insertEaten(listOf(EatenProduce(7, "CARROT"), EatenProduce(14, "CARROT"), EatenProduce(14, "APPLE")))
+
+        assertEquals(
+            setOf(ProduceWeeks("CARROT", 2), ProduceWeeks("APPLE", 1)),
+            dao.weeksPerProduce().first().toSet(),
+        )
+    }
 }

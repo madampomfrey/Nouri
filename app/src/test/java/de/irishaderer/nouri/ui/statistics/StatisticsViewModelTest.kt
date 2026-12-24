@@ -1,6 +1,7 @@
 package de.irishaderer.nouri.ui.statistics
 
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.data.StatisticsRepository
 import de.irishaderer.nouri.data.WeekStatistics
@@ -70,6 +71,7 @@ class StatisticsViewModelTest {
 private class FakeStatisticsRepository(today: LocalDate, firstWeek: LocalDate) : StatisticsRepository {
     override val today = MutableStateFlow(today)
     override val firstWeek = flowOf(firstWeek)
+    override val weeksPerProduce = flowOf(emptyMap<Produce, Int>())
 
     override fun week(start: LocalDate) = flowOf(
         WeekStatistics(

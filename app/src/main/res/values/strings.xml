@@ -20,6 +20,13 @@
     <string name="statistics_total">Gesamt: %1$d</string>
     <string name="statistics_varieties">Verschiedene Sorten</string>
     <string name="statistics_goal">%1$d/%2$d</string>
+    <string name="statistics_all_time">Gesamte Zeit</string>
+    <string name="ranking_vegetables">Häufigste Gemüsesorten</string>
+    <string name="ranking_fruits">Häufigste Obstsorten</string>
+    <string name="ranking_explanation">In so vielen Wochen gegessen</string>
+    <string name="ranking_others">Weitere Sorten</string>
+    <string name="ranking_empty">Noch keine Sorten abgehakt</string>
+    <string name="ranking_weeks">%1$d×</string>
 
     <string name="vegetables_title">Gemüsesorten</string>
     <string name="fruits_title">Obstsorten</string>

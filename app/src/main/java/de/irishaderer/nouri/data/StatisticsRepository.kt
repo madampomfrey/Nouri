@@ -22,5 +22,8 @@ interface StatisticsRepository {
     /** Montag der ersten Woche mit Einträgen, sonst null. */
     val firstWeek: Flow<LocalDate?>
 
+    /** In wie vielen Wochen jede Sorte bisher gegessen wurde. Nie gegessene Sorten fehlen. */
+    val weeksPerProduce: Flow<Map<Produce, Int>>
+
     fun week(start: LocalDate): Flow<WeekStatistics>
 }

@@ -3,10 +3,12 @@ package de.irishaderer.nouri.ui.statistics
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.data.WeekStatistics
 import java.time.LocalDate
@@ -31,6 +33,7 @@ class StatisticsScreenTest {
                     ),
                     today = monday.plusDays(3),
                     hasPrevious = true,
+                    weeksPerProduce = emptyMap(),
                 ),
                 onPreviousWeek = {},
                 onNextWeek = {},
@@ -43,5 +46,16 @@ class StatisticsScreenTest {
         composeRule.onNodeWithContentDescription("Freitag: 0").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Vorherige Woche").assertIsEnabled()
         composeRule.onNodeWithContentDescription("Nächste Woche").assertIsNotEnabled()
+    }
+
+    @Test
+    fun rankingShowsNamesAndWeeks() {
+        composeRule.setContent {
+            ProduceRankingCard(ProduceKind.FRUIT, mapOf(Produce.APPLE to 3, Produce.CARROT to 8))
+        }
+
+        composeRule.onNodeWithText("Häufigste Obstsorten").assertIsDisplayed()
+        composeRule.onNodeWithText("Apfel").assertTextContains("3×")
+        composeRule.onNodeWithText("Karotte").assertDoesNotExist()
     }
 }

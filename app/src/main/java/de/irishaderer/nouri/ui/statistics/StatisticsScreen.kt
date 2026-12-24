@@ -23,12 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.Produce
 import de.irishaderer.nouri.data.ProduceKind
 import de.irishaderer.nouri.data.WeekStatistics
 import de.irishaderer.nouri.ui.WEEKLY_GOAL
@@ -80,6 +83,16 @@ fun StatisticsScreen(
                 CountCard(stringResource(type.label), week, week.counts.getValue(type), uiState.today, scaleMax)
             }
             item(key = "varieties") { VarietiesCard(week.varieties) }
+            item(key = "all-time") {
+                Text(
+                    text = stringResource(R.string.statistics_all_time),
+                    modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+            items(ProduceKind.entries, key = { "ranking-${it.name}" }) { kind ->
+                ProduceRankingCard(kind, uiState.weeksPerProduce)
+            }
         }
     }
 }
@@ -171,6 +184,7 @@ private fun StatisticsScreenPreview() {
                 ),
                 today = monday.plusDays(4),
                 hasPrevious = true,
+                weeksPerProduce = mapOf(Produce.CARROT to 3, Produce.LEEK to 1),
             ),
             onPreviousWeek = {},
             onNextWeek = {},

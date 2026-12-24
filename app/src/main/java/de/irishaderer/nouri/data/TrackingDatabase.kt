@@ -21,6 +21,9 @@ data class DailyCount(val day: Long, val type: String, val count: Int)
 @Entity(tableName = "eaten_produce", primaryKeys = ["week", "name"])
 data class EatenProduce(val week: Long, val name: String)
 
+/** In wie vielen Wochen die Sorte [name] abgehakt wurde. */
+data class ProduceWeeks(val name: String, val weeks: Int)
+
 @Dao
 interface TrackingDao {
     @Query("SELECT * FROM daily_count WHERE day BETWEEN :from AND :to")
@@ -28,6 +31,9 @@ interface TrackingDao {
 
     @Query("SELECT name FROM eaten_produce WHERE week = :week")
     fun eatenNames(week: Long): Flow<List<String>>
+
+    @Query("SELECT name, COUNT(*) AS weeks FROM eaten_produce GROUP BY name")
+    fun weeksPerProduce(): Flow<List<ProduceWeeks>>
 
     /** Ältester Tag mit einem Eintrag, sonst null. */
     @Query(

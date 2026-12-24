@@ -166,4 +166,15 @@ class RoomTrackingRepositoryTest {
         assertEquals(5, repository.data.first().counts[CounterType.MEAT])
         assertEquals(1, imports)
     }
+
+    @Test
+    fun weeksPerProduceCoversAllWeeks() = runTest {
+        val repository = createRepository()
+        repository.setEaten(Produce.CARROT, true)
+        repository.setEaten(Produce.APPLE, true)
+        delay(75.hours)
+        repository.setEaten(Produce.CARROT, true)
+
+        assertEquals(mapOf(Produce.CARROT to 2, Produce.APPLE to 1), repository.weeksPerProduce.first())
+    }
 }

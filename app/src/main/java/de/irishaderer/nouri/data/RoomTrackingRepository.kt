@@ -60,6 +60,13 @@ class RoomTrackingRepository(
         dao.firstDay().map { day -> day?.let { LocalDate.ofEpochDay(it).startOfWeek() } }
     }
 
+    override val weeksPerProduce: Flow<Map<Produce, Int>> = afterImport {
+        dao.weeksPerProduce().map { rows ->
+            val byName = rows.associate { it.name to it.weeks }
+            Produce.entries.mapNotNull { produce -> byName[produce.name]?.let { produce to it } }.toMap()
+        }
+    }
+
     override fun week(start: LocalDate): Flow<WeekStatistics> = afterImport {
         val days = List(7) { start.plusDays(it.toLong()).toEpochDay() }
         combine(dao.counts(days.first(), days.last()), dao.eatenNames(start.weekKey())) { counts, names ->

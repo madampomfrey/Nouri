@@ -17,6 +17,10 @@ class FakeTrackingDao : TrackingDao {
     override fun eatenNames(week: Long): Flow<List<String>> =
         eaten.map { all -> all.filter { it.week == week }.map { it.name } }
 
+    override fun weeksPerProduce(): Flow<List<ProduceWeeks>> = eaten.map { all ->
+        all.groupBy { it.name }.map { (name, weeks) -> ProduceWeeks(name, weeks.size) }
+    }
+
     override fun firstDay(): Flow<Long?> = combine(counts, eaten) { counts, eaten ->
         (counts.filterValues { it > 0 }.keys.map { it.first } + eaten.map { it.week }).minOrNull()
     }
