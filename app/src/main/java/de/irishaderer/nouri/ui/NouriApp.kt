@@ -23,7 +23,7 @@ import de.irishaderer.nouri.ui.counters.CountersRoute
 import de.irishaderer.nouri.ui.veggies.VeggiesScreen
 
 private enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
-    COUNTERS(R.string.tab_counters, R.drawable.ic_list),
+    FOOD(R.string.tab_food, R.drawable.ic_list),
     MOVEMENT(R.string.tab_movement, R.drawable.ic_directions_run),
     VEGGIES(R.string.tab_veggies, R.drawable.ic_check_circle),
 }
@@ -31,7 +31,7 @@ private enum class Destination(@StringRes val label: Int, @DrawableRes val icon:
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NouriApp() {
-    var current by rememberSaveable { mutableStateOf(Destination.COUNTERS) }
+    var current by rememberSaveable { mutableStateOf(Destination.FOOD) }
 
     // Zeigt je nach Fenstergröße eine Leiste unten oder an der Seite.
     NavigationSuiteScaffold(
@@ -51,7 +51,7 @@ fun NouriApp() {
         ) { innerPadding ->
             val modifier = Modifier.padding(innerPadding)
             when (current) {
-                Destination.COUNTERS -> CountersRoute(CounterCategory.FOOD, modifier)
+                Destination.FOOD -> CountersRoute(CounterCategory.FOOD, modifier)
                 Destination.MOVEMENT -> CountersRoute(CounterCategory.MOVEMENT, modifier)
                 Destination.VEGGIES -> VeggiesScreen(modifier)
             }

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Nouri</string>
 
-    <string name="tab_counters">Zähler</string>
+    <string name="tab_food">Nahrung</string>
     <string name="tab_movement">Bewegung</string>
     <string name="tab_veggies">Gemüse-Check</string>
 
