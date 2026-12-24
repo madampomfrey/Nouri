@@ -15,8 +15,8 @@ android {
         applicationId = "de.irishaderer.nouri"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "2.4"
+        versionCode = 7
+        versionName = "2.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

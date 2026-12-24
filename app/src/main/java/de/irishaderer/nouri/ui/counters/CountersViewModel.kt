@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import de.irishaderer.nouri.NouriApplication
-import de.irishaderer.nouri.data.CounterRepository
+import de.irishaderer.nouri.data.DailyLog
+import de.irishaderer.nouri.data.DailyLogRepository
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.Vegetable
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -16,12 +18,12 @@ import kotlinx.coroutines.launch
 
 sealed interface CountersUiState {
     data object Loading : CountersUiState
-    data class Ready(val counts: Map<CounterType, Int>) : CountersUiState
+    data class Ready(val log: DailyLog) : CountersUiState
 }
 
-class CountersViewModel(private val repository: CounterRepository) : ViewModel() {
+class CountersViewModel(private val repository: DailyLogRepository) : ViewModel() {
 
-    val uiState: StateFlow<CountersUiState> = repository.counts
+    val uiState: StateFlow<CountersUiState> = repository.today
         .map { CountersUiState.Ready(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CountersUiState.Loading)
 
@@ -33,11 +35,15 @@ class CountersViewModel(private val repository: CounterRepository) : ViewModel()
         viewModelScope.launch { repository.decrease(type) }
     }
 
+    fun setEaten(vegetable: Vegetable, eaten: Boolean) {
+        viewModelScope.launch { repository.setEaten(vegetable, eaten) }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val application = checkNotNull(this[APPLICATION_KEY]) as NouriApplication
-                CountersViewModel(application.counterRepository)
+                CountersViewModel(application.dailyLogRepository)
             }
         }
     }

@@ -4,7 +4,6 @@
 
     <string name="tab_food">Nahrung</string>
     <string name="tab_movement">Bewegung</string>
-    <string name="tab_veggies">Gemüse-Check</string>
 
     <string name="counter_vegetables">Gemüse</string>
     <string name="counter_fruit">Obst</string>
@@ -13,5 +12,26 @@
     <string name="counter_increase">%1$s erhöhen</string>
     <string name="counter_decrease">%1$s verringern</string>
 
-    <string name="veggies_placeholder">Hier entsteht der Gemüse-Check.</string>
+    <string name="vegetables_title">Gemüsesorten</string>
+    <string name="vegetables_eaten">Heute gegessen: %1$d/%2$d</string>
+    <string name="list_expanded">Aufgeklappt</string>
+    <string name="list_collapsed">Zugeklappt</string>
+    <string name="vegetable_aubergine">Aubergine</string>
+    <string name="vegetable_cauliflower">Blumenkohl</string>
+    <string name="vegetable_beans">Bohnen</string>
+    <string name="vegetable_broccoli">Brokkoli</string>
+    <string name="vegetable_peas">Erbsen</string>
+    <string name="vegetable_cucumber">Gurke</string>
+    <string name="vegetable_carrot">Karotte</string>
+    <string name="vegetable_kohlrabi">Kohlrabi</string>
+    <string name="vegetable_pumpkin">Kürbis</string>
+    <string name="vegetable_leek">Lauch</string>
+    <string name="vegetable_bell_pepper">Paprika</string>
+    <string name="vegetable_mushrooms">Pilze</string>
+    <string name="vegetable_beetroot">Rote Bete</string>
+    <string name="vegetable_lettuce">Salat</string>
+    <string name="vegetable_spinach">Spinat</string>
+    <string name="vegetable_tomato">Tomate</string>
+    <string name="vegetable_zucchini">Zucchini</string>
+    <string name="vegetable_onion">Zwiebel</string>
 </resources>

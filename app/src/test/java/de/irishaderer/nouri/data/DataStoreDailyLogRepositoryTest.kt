@@ -18,14 +18,14 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DataStoreCounterRepositoryTest {
+class DataStoreDailyLogRepositoryTest {
     @get:Rule
     val folder = TemporaryFolder()
 
     private val allZero = CounterType.entries.associateWith { 0 }
 
     /** Die Uhr startet um 22 Uhr und folgt der virtuellen Zeit des Tests. */
-    private fun TestScope.createRepository() = DataStoreCounterRepository(
+    private fun TestScope.createRepository() = DataStoreDailyLogRepository(
         dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
             File(folder.root, "counters.preferences_pb")
         },
@@ -34,7 +34,7 @@ class DataStoreCounterRepositoryTest {
 
     @Test
     fun allCountersStartAtZero() = runTest {
-        assertEquals(allZero, createRepository().counts.first())
+        assertEquals(allZero, createRepository().today.first().counts)
     }
 
     @Test
@@ -44,7 +44,7 @@ class DataStoreCounterRepositoryTest {
         repeat(3) { repository.increase(CounterType.FRUIT) }
         repository.decrease(CounterType.FRUIT)
 
-        assertEquals(allZero + (CounterType.FRUIT to 2), repository.counts.first())
+        assertEquals(allZero + (CounterType.FRUIT to 2), repository.today.first().counts)
     }
 
     @Test
@@ -54,7 +54,7 @@ class DataStoreCounterRepositoryTest {
         repository.decrease(CounterType.MEAT)
         repository.increase(CounterType.MEAT)
 
-        assertEquals(1, repository.counts.first()[CounterType.MEAT])
+        assertEquals(1, repository.today.first().counts[CounterType.MEAT])
     }
 
     @Test
@@ -64,7 +64,7 @@ class DataStoreCounterRepositoryTest {
 
         delay(1.hours)
 
-        assertEquals(allZero + (CounterType.FRUIT to 1), repository.counts.first())
+        assertEquals(allZero + (CounterType.FRUIT to 1), repository.today.first().counts)
     }
 
     @Test
@@ -72,7 +72,7 @@ class DataStoreCounterRepositoryTest {
         val repository = createRepository()
         repository.increase(CounterType.FRUIT)
         val seen = mutableListOf<Int?>()
-        backgroundScope.launch { repository.counts.collect { seen += it[CounterType.FRUIT] } }
+        backgroundScope.launch { repository.today.collect { seen += it.counts[CounterType.FRUIT] } }
 
         delay(3.hours)
 
@@ -88,6 +88,29 @@ class DataStoreCounterRepositoryTest {
         delay(3.hours)
         repository.increase(CounterType.FRUIT)
 
-        assertEquals(allZero + (CounterType.FRUIT to 1), repository.counts.first())
+        assertEquals(allZero + (CounterType.FRUIT to 1), repository.today.first().counts)
+    }
+
+    @Test
+    fun vegetablesCanBeCheckedAndUnchecked() = runTest {
+        val repository = createRepository()
+
+        repository.setEaten(Vegetable.CARROT, true)
+        repository.setEaten(Vegetable.LEEK, true)
+        repository.setEaten(Vegetable.CARROT, false)
+
+        assertEquals(DailyLog(eatenVegetables = setOf(Vegetable.LEEK)), repository.today.first())
+    }
+
+    @Test
+    fun vegetablesResetOnANewDay() = runTest {
+        val repository = createRepository()
+        repository.setEaten(Vegetable.CARROT, true)
+
+        delay(3.hours)
+        assertEquals(DailyLog(), repository.today.first())
+
+        repository.setEaten(Vegetable.LEEK, true)
+        assertEquals(setOf(Vegetable.LEEK), repository.today.first().eatenVegetables)
     }
 }

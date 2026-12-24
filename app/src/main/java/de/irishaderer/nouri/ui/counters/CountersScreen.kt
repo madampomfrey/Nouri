@@ -31,6 +31,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.irishaderer.nouri.R
 import de.irishaderer.nouri.data.CounterCategory
 import de.irishaderer.nouri.data.CounterType
+import de.irishaderer.nouri.data.DailyLog
+import de.irishaderer.nouri.data.Vegetable
 import de.irishaderer.nouri.ui.theme.NouriTheme
 
 @Composable
@@ -45,6 +47,7 @@ fun CountersRoute(
         uiState = uiState,
         onIncrease = viewModel::increase,
         onDecrease = viewModel::decrease,
+        onEatenChange = viewModel::setEaten,
         modifier = modifier,
     )
 }
@@ -55,6 +58,7 @@ fun CountersScreen(
     uiState: CountersUiState,
     onIncrease: (CounterType) -> Unit,
     onDecrease: (CounterType) -> Unit,
+    onEatenChange: (Vegetable, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -70,10 +74,15 @@ fun CountersScreen(
                 items(CounterType.entries.filter { it.category == category }, key = { it.name }) { type ->
                     CounterCard(
                         name = stringResource(type.label),
-                        count = uiState.counts.getValue(type),
+                        count = uiState.log.counts.getValue(type),
                         onIncrease = { onIncrease(type) },
                         onDecrease = { onDecrease(type) },
                     )
+                }
+                if (category == CounterCategory.FOOD) {
+                    item(key = "vegetables") {
+                        VegetableCard(uiState.log.eatenVegetables, onEatenChange)
+                    }
                 }
             }
         }
@@ -131,9 +140,10 @@ private fun CountersScreenPreview() {
     NouriTheme {
         CountersScreen(
             category = CounterCategory.FOOD,
-            uiState = CountersUiState.Ready(CounterType.entries.associateWith { it.ordinal }),
+            uiState = CountersUiState.Ready(DailyLog(CounterType.entries.associateWith { it.ordinal })),
             onIncrease = {},
             onDecrease = {},
+            onEatenChange = { _, _ -> },
         )
     }
 }
